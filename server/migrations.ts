@@ -87,14 +87,18 @@ const MIGRATIONS: [number, Migration][] = [
       'CREATE INDEX users_org ON users(org_id, active)',
 
       // File types (checklists) are unique within an organisation, not across all of them.
+      // Files point at their type, so dropping the old table leaves deferred foreign key breaks. Putting the rows back into
+      // the table under its final name, after the rename, is what clears them; copying them in before the rename does not.
       'CREATE TABLE _checklist_keep AS SELECT * FROM checklist_items',
+      'CREATE TABLE _classes_keep AS SELECT * FROM classes',
       `CREATE TABLE classes_new (
         id TEXT PRIMARY KEY, org_id TEXT NOT NULL DEFAULT '${DEFAULT_ORG}', name TEXT NOT NULL, industry TEXT NOT NULL DEFAULT 'insurance',
         UNIQUE (org_id, industry, name)
       )`,
-      'INSERT INTO classes_new (id, name, industry) SELECT id, name, industry FROM classes',
       'DROP TABLE classes',
       'ALTER TABLE classes_new RENAME TO classes',
+      'INSERT INTO classes (id, name, industry) SELECT id, name, industry FROM _classes_keep',
+      'DROP TABLE _classes_keep',
       'DELETE FROM checklist_items',
       'INSERT INTO checklist_items SELECT * FROM _checklist_keep',
       'DROP TABLE _checklist_keep',

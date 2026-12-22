@@ -1,11 +1,10 @@
 import { m } from 'framer-motion';
 import { ChevronDown, Inbox, Upload } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Badge } from '@/components/Badge';
+import { Badge, SampleDataTag } from '@/components/Badge';
 import { Button } from '@/components/Button';
 import { DocSheet } from '@/components/DocSheet';
 import { StatusIcon, type ItemStatus } from '@/components/Icons';
-import { SampleDataTag } from '@/components/MockWindow';
 import { cn } from '@/lib/cn';
 import { useReducedMotionPreference } from '@/lib/motion';
 import { demoCopy as copy, scenarios, type DemoDocument, type DemoScenario } from './scenarios';
@@ -28,7 +27,7 @@ function DocumentCard({
   return (
     <li
       className={cn(
-        'grid grid-cols-[4.25rem_minmax(0,1fr)] gap-3 rounded-lg border bg-surface p-3 transition-colors',
+        'grid grid-cols-[4.25rem_minmax(0,1fr)] gap-3 rounded-2xl border bg-surface p-3 transition-colors',
         reading ? 'border-accent' : 'border-line',
       )}
     >
@@ -73,7 +72,7 @@ function DocumentCard({
                       <span className="sr-only">Not read yet</span>
                       <span
                         aria-hidden="true"
-                        className="inline-block h-2 w-16 rounded-full bg-fg/10"
+                        className="inline-block h-2 w-16 rounded-full border border-fg"
                       />
                     </>
                   )}
@@ -92,7 +91,7 @@ function SourcePanel({ scenario }: { scenario: DemoScenario }) {
   const email = source.channel === 'email';
   const Icon = email ? Inbox : Upload;
   return (
-    <div className="rounded-lg border border-line bg-surface p-4">
+    <div className="rounded-2xl border border-line bg-surface p-4">
       <h3 className="flex items-center gap-2 text-small font-semibold [font-stretch:100%]">
         <Icon aria-hidden="true" className="size-4 text-muted" />
         {email ? copy.emailHeading : copy.portalHeading}
@@ -153,7 +152,7 @@ function Results({
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
         <section
           aria-label={copy.summaryHeading}
-          className="rounded-lg border border-line bg-surface p-4 sm:p-5"
+          className="rounded-2xl border border-line bg-surface p-4 sm:p-5"
         >
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-small font-semibold [font-stretch:100%]">{copy.summaryHeading}</h4>
@@ -189,7 +188,7 @@ function Results({
 
         <section
           aria-label={copy.draftHeading}
-          className="rounded-lg border border-line bg-surface p-4 sm:p-5"
+          className="rounded-2xl border border-line bg-surface p-4 sm:p-5"
         >
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-small font-semibold [font-stretch:100%]">{copy.draftHeading}</h4>
@@ -233,7 +232,7 @@ function Results({
         <Button variant="secondary" onClick={onReset}>
           {copy.reset}
         </Button>
-        <Button variant="secondary" to="/demo">
+        <Button variant="secondary" href="#book">
           {copy.book}
         </Button>
       </div>
@@ -307,7 +306,7 @@ export function InteractiveDemo() {
         : '';
 
   return (
-    <div className="rounded-xl border border-line bg-canvas p-3 shadow-card sm:p-5">
+    <div className="rounded-3xl border border-line bg-canvas p-3 shadow-card sm:p-5">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <fieldset>
           <legend className="text-small font-medium">{copy.chooseLabel}</legend>
@@ -316,9 +315,9 @@ export function InteractiveDemo() {
               <label
                 key={item.id}
                 className={cn(
-                  'relative cursor-pointer rounded-md border px-3 py-2 text-small font-medium transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent',
+                  'relative cursor-pointer rounded-full border px-4 py-2 text-small font-medium transition-colors focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent',
                   item.id === scenarioId
-                    ? 'border-accent bg-ok-soft text-ok'
+                    ? 'border-fg bg-fg text-canvas'
                     : 'border-line-strong text-fg hover:border-fg',
                 )}
               >
@@ -364,7 +363,7 @@ export function InteractiveDemo() {
         </div>
 
         <div className="min-w-0 space-y-3 lg:sticky lg:top-20">
-          <div className="rounded-lg border border-line bg-surface p-4">
+          <div className="rounded-2xl border border-line bg-surface p-4">
             <h3 className="text-small font-semibold [font-stretch:100%]">
               {copy.checklistHeading}
             </h3>
@@ -385,7 +384,7 @@ export function InteractiveDemo() {
             </ul>
           </div>
 
-          <div className="rounded-lg border border-line bg-surface p-4">
+          <div className="rounded-2xl border border-line bg-surface p-4">
             <h3 className="text-small font-semibold [font-stretch:100%]">{copy.flagsHeading}</h3>
             {!showMissing && <p className="mt-2 text-caption text-muted">{copy.flagsEmpty}</p>}
             <ul className="mt-2 space-y-2 empty:hidden">
@@ -393,7 +392,7 @@ export function InteractiveDemo() {
                 <m.li
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="flex gap-2 rounded-md bg-warn-soft p-3"
+                  className="flex gap-2 rounded-xl bg-warn-soft p-3"
                 >
                   <StatusIcon status="warn" className="mt-0.5" />
                   <div>
@@ -406,7 +405,7 @@ export function InteractiveDemo() {
                 <m.li
                   initial={{ opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="flex gap-2 rounded-md bg-danger-soft p-3"
+                  className="flex gap-2 rounded-xl bg-danger-soft p-3"
                 >
                   <StatusIcon status="danger" className="mt-0.5" />
                   <div>

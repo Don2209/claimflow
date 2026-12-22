@@ -61,7 +61,6 @@ export default {
   classes: {
     title: 'Kowane irin asara yana da takardunsa',
     lead: 'Ku saita takardun da kuke buƙata ga kowane iri. Waɗannan farko ne kawai, ku ne ke yanke abin da ake buƙata.',
-    link: { label: 'Duba jerin farko guda biyar' },
     groups: [
       {
         title: 'Motoci',
@@ -177,7 +176,6 @@ export default {
       { title: 'Shiga bisa matsayi', body: 'Mutane suna ganin abin da aikinsu ke buƙata kawai.' },
       { title: 'An ɓoye', body: 'Yayin aikawa da yayin ajiya.' },
     ],
-    link: 'Karanta game da tsaro da kare bayanai',
   },
   whoFor: {
     title: 'Don su wane ne',
@@ -191,7 +189,6 @@ export default {
           'Allon bayanai da ke nuna da’awar da ke jira da tsawon lokacin',
           'Tana aiki tare da tsarin da’awarku',
         ],
-        link: { label: 'Duba yadda take aiki ga kamfanonin inshora' },
       },
       {
         label: 'Dillalai',
@@ -202,7 +199,6 @@ export default {
           'Ga jerin yana cika yayin da takardu ke isowa',
           'Ana karɓar hotunan waya',
         ],
-        link: { label: 'Duba yadda take aiki ga dillalai' },
       },
       {
         label: 'Masu tantance asara',
@@ -213,7 +209,6 @@ export default {
           'Ana kwatanta ƙididdiga da rahoton mai tantancewa',
           'Tsarin taƙaitawa iri ɗaya a kowane fayil',
         ],
-        link: { label: 'Duba yadda take aiki ga masu tantancewa' },
       },
       {
         label: 'TPA da asusun lafiya',
@@ -224,7 +219,6 @@ export default {
           'An raba adadi bisa irin kuɗi',
           'Taƙaitattun bayanai ga masu dubawa',
         ],
-        link: { label: 'Yi magana da mu game da asusunku' },
       },
     ],
   },
@@ -243,27 +237,14 @@ export default {
   },
   statusNote: 'Ana kan haɓakawa. An buɗe wuraren gwaji na farko.',
   ui: {
-    solutions: 'Mafita',
     skip: 'Tsallaka zuwa abun ciki',
     optional: '(ba dole ba)',
     language: 'Harshe',
-    englishOnly: 'Wannan shafin yana cikin Turanci a yanzu.',
     themeToggle: 'Canza tsakanin haske da duhu',
     emailTitle: 'Manhajar imel ɗinku ta buɗe yanzu',
     emailBody: 'Bayananku suna cikin saƙon. Danna aika don kammalawa, ko ku rubuto mana a',
   },
-  solutionsNav: [
-    { label: 'Kamfanonin inshora', blurb: 'Motoci, jana’iza da rayuwa, lafiya, kadarori, noma' },
-    { label: 'Dillalai', blurb: 'Aika da bin takardun abokan ciniki' },
-    { label: 'Masu tantance asara', blurb: 'Tattara da duba takardu' },
-  ],
-  mainNav: [
-    { label: 'Samfuri' },
-    { label: 'Tsaro' },
-    { label: 'Shirin gwaji' },
-    { label: 'Tambayoyi' },
-    { label: 'Game da mu' },
-  ],
+  mainNav: [{ label: 'Samfuri' }, { label: 'Tsaro' }, { label: 'Shirin gwaji' }],
   footer: {
     blurb:
       'Takardun da’awar inshora tare da taimakon AI. Tana shirya fayil. Mutanenku ne ke yanke hukunci.',
@@ -271,35 +252,7 @@ export default {
       'ClaimsFlow tana kan haɓakawa kuma ba ta fara gwaji ba. Bayanan misali suna bayyana a duk wannan shafin, kuma kowane suna, lamba da takarda na ƙirƙira ne. Hotuna misali ne kuma ba sa nuna abokan cinikin ClaimsFlow ko da’awarsu.',
     company: 'ClaimsFlow samfurin VisynTech ne (Visyn Technologies).',
     madeIn: 'An yi ta a Harare',
-    columns: [
-      {
-        title: 'Samfuri',
-        links: [
-          { label: 'Bayani gaba ɗaya' },
-          { label: 'Tsaro da kare bayanai' },
-          { label: 'Shirin gwaji' },
-          { label: 'Tambayoyi' },
-        ],
-      },
-      {
-        title: 'Mafita',
-        links: [
-          { label: 'Kamfanonin inshora' },
-          { label: 'Dillalai' },
-          { label: 'Masu tantance asara' },
-        ],
-      },
-      { title: 'Kamfani', links: [{ label: 'Game da VisynTech' }, { label: 'Yi rajistar nuni' }] },
-      {
-        title: 'Shari’a',
-        links: [{ label: 'Sirri' }, { label: 'Sharuɗɗa' }, { label: 'Masu ɗaukar hoto' }],
-      },
-    ],
-  },
-  demoMeta: {
-    title: 'Yi rajistar nuni na minti 20 | ClaimsFlow',
-    description:
-      'Yi rajistar nunin ClaimsFlow na minti 20. Ga yadda take karantawa, tsarawa da duba takardun da’awa, ku tambaye mu komai.',
+    legal: ['Sirri', 'Sharuɗɗa', 'Masu ɗaukar hoto'],
   },
   demoPage: {
     title: 'Yi rajistar nuni na minti 20',

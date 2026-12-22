@@ -1,8 +1,4 @@
-import type { PageMeta } from './types';
-
 export interface LegalDocument {
-  path: string;
-  meta: PageMeta;
   title: string;
   notice: string;
   sections: { title: string; body: string }[];
@@ -12,11 +8,6 @@ const notice =
   'This is a plain-language draft that has not yet had legal review. If you have a question, write to us at rufaro@visyntech.co.zw.';
 
 export const privacy: LegalDocument = {
-  path: '/privacy',
-  meta: {
-    title: 'Privacy | ClaimsFlow',
-    description: 'How ClaimsFlow handles the details you send through this website.',
-  },
   title: 'Privacy notice',
   notice,
   sections: [
@@ -26,7 +17,7 @@ export const privacy: LegalDocument = {
     },
     {
       title: 'What we collect',
-      body: 'The details you send us through the demo and pilot forms: your name, work email, phone number, company, role, country, time zone and message.',
+      body: 'The details you send us through the booking form: your name, work email, phone number, company, role, country, preferred time, time zone and message.',
     },
     {
       title: 'Why we use it',
@@ -52,11 +43,6 @@ export const privacy: LegalDocument = {
 };
 
 export const terms: LegalDocument = {
-  path: '/terms',
-  meta: {
-    title: 'Terms | ClaimsFlow',
-    description: 'The terms for using the ClaimsFlow website.',
-  },
   title: 'Terms of use',
   notice,
   sections: [
@@ -78,7 +64,7 @@ export const terms: LegalDocument = {
     },
     {
       title: 'Intellectual property',
-      body: 'The words and design of this website belong to VisynTech, apart from the photographs, which belong to the people named on the photo credits page.',
+      body: 'The words and design of this website belong to VisynTech, apart from the photographs, which belong to the people named in the photo credits.',
     },
     {
       title: 'Liability',

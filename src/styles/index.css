@@ -12,93 +12,96 @@
 }
 
 @layer base {
-  /* Colours come from Harare in October: jacaranda bloom, number-plate yellow, the handler's red pen. */
+  /*
+   * Two colours, the same in the app and on the website: warm ivory and soft charcoal, with softer
+   * blends of each for secondary text and rules.
+   */
   :root,
-  .daylight {
-    --canvas: 251 249 255;
-    --surface: 255 255 255;
-    --sunken: 238 232 252;
-    --line: 220 212 240;
-    --line-strong: 120 108 156;
-    --fg: 23 18 43;
-    --muted: 82 74 108;
-    --primary: 255 203 5;
-    --primary-hover: 255 183 0;
-    --on-primary: 23 18 43;
-    --accent: 84 50 184;
-    --ok: 8 112 88;
-    --ok-soft: 216 244 233;
-    --warn: 133 79 0;
-    --warn-soft: 255 241 204;
-    --danger: 190 30 24;
-    --danger-soft: 253 228 225;
-    --paper: 255 255 253;
-    --paper-ink: 34 30 50;
-    --pen: 200 33 27;
+  .site {
+    --c-paper: 251 250 246;
+    --c-ink: 20 20 20;
+    --c-ink-soft: 98 97 93;
+    --c-ink-line: 216 214 207;
+    --c-paper-soft: 172 171 166;
+    --c-paper-line: 62 62 60;
+  }
+
+  /*
+   * Ivory and charcoal, and nothing else: no extra accent colour. State is shown by shape: a problem
+   * is a solid block in the opposite colour, or bold text. Something received has a tick. Cards
+   * (`paper`) are a lighter ivory so they lift off the page.
+   */
+  :root,
+  .site,
+  .daylight,
+  .sun,
+  .sheet,
+  .print,
+  .bg-paper,
+  .ink .bg-danger-soft,
+  .ink .bg-warn-soft,
+  .dark .bg-danger-soft,
+  .dark .bg-warn-soft {
+    --canvas: var(--c-paper);
+    --surface: var(--c-paper);
+    --sunken: var(--c-paper);
+    --on-primary: var(--c-paper);
+    --ok-soft: var(--c-paper);
+    --warn-soft: var(--c-paper);
+    --danger-soft: var(--c-paper);
+    --line: var(--c-ink-line);
+    --line-strong: var(--c-ink);
+    --fg: var(--c-ink);
+    --muted: var(--c-ink-soft);
+    --primary: var(--c-ink);
+    --primary-hover: var(--c-ink);
+    --accent: var(--c-ink);
+    --ok: var(--c-ink);
+    --warn: var(--c-ink);
+    --danger: var(--c-ink);
+    --pen: var(--c-ink);
+    --paper: 255 254 251;
+    --paper-ink: 20 20 20;
     color-scheme: light;
   }
 
-  /* `.ink` forces the dark values on one band of a light page. */
   .dark,
-  .ink {
-    --canvas: 34 20 74;
-    --surface: 48 32 98;
-    --sunken: 23 13 54;
-    --line: 78 60 134;
-    --line-strong: 136 120 186;
-    --fg: 250 248 255;
-    --muted: 204 195 232;
-    --primary: 255 203 5;
-    --primary-hover: 255 222 89;
-    --on-primary: 23 18 43;
-    --accent: 255 203 5;
-    --ok: 94 226 178;
-    --ok-soft: 14 62 52;
-    --warn: 255 203 90;
-    --warn-soft: 70 52 10;
-    --danger: 255 156 146;
-    --danger-soft: 84 28 36;
-    --paper: 255 255 253;
-    --paper-ink: 34 30 50;
+  .dark .site,
+  .ink,
+  .bg-danger-soft,
+  .bg-warn-soft,
+  .daylight .bg-danger-soft,
+  .daylight .bg-warn-soft,
+  .bg-paper .bg-danger-soft,
+  .bg-paper .bg-warn-soft {
+    --canvas: var(--c-ink);
+    --surface: var(--c-ink);
+    --sunken: var(--c-ink);
+    --on-primary: var(--c-ink);
+    --ok-soft: var(--c-ink);
+    --warn-soft: var(--c-ink);
+    --danger-soft: var(--c-ink);
+    --line: var(--c-paper-line);
+    --line-strong: var(--c-paper);
+    --fg: var(--c-paper);
+    --muted: var(--c-paper-soft);
+    --primary: var(--c-paper);
+    --primary-hover: var(--c-paper);
+    --accent: var(--c-paper);
+    --ok: var(--c-paper);
+    --warn: var(--c-paper);
+    --danger: var(--c-paper);
+    --pen: var(--c-paper);
+    --paper: 255 254 251;
+    --paper-ink: 20 20 20;
     color-scheme: dark;
-  }
-
-  /* In dark mode an ink band still has to read as a separate band. */
-  .dark {
-    --canvas: 17 10 40;
-    --surface: 30 19 66;
-  }
-
-  .dark .ink {
-    --canvas: 34 20 74;
-    --surface: 48 32 98;
-  }
-
-  /* `.sun` is the number-plate yellow band. It stays yellow in dark mode. */
-  .sun {
-    --canvas: 255 203 5;
-    --surface: 255 255 255;
-    --sunken: 255 226 110;
-    --line: 23 18 43;
-    --line-strong: 23 18 43;
-    --fg: 23 18 43;
-    --muted: 52 42 40;
-    --primary: 23 18 43;
-    --primary-hover: 54 36 110;
-    --on-primary: 255 203 5;
-    --accent: 84 50 184;
-    --ok: 8 112 88;
-    --ok-soft: 216 244 233;
-    --warn: 133 79 0;
-    --warn-soft: 255 241 204;
-    --danger: 190 30 24;
-    --danger-soft: 253 228 225;
-    color-scheme: light;
   }
 
   html {
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 5rem;
+    /* Native ticks and radio dots are blue unless told otherwise. */
+    accent-color: rgb(var(--accent));
+    scroll-padding-top: 4rem;
   }
 
   body {
@@ -112,6 +115,29 @@
     @apply bg-canvas text-fg;
   }
 
+  .ink,
+  .daylight,
+  .bg-paper {
+    accent-color: rgb(var(--accent));
+  }
+
+  .sun {
+    border-block: 1px solid rgb(var(--line));
+  }
+
+  html {
+    background: rgb(251 250 246);
+  }
+
+  html.dark {
+    background: rgb(20 20 20);
+  }
+
+  .bg-danger-soft,
+  .bg-warn-soft {
+    color: rgb(var(--fg));
+  }
+
   h1,
   h2,
   h3,
@@ -122,6 +148,49 @@
 
   p {
     text-wrap: pretty;
+  }
+
+  /*
+   * Scroll bars: a slim rounded pill in the text colour, faint until hovered, on no track. Each one
+   * takes its colours from where it sits, so it is charcoal on ivory and ivory in dark areas.
+   * Chrome, Edge and Safari draw the pill; Firefox draws its own thin bar in the same colours.
+   */
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    min-height: 40px;
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background: rgb(var(--fg) / 0.22) padding-box;
+    transition: background-color 150ms;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(var(--fg) / 0.45);
+  }
+  ::-webkit-scrollbar-thumb:active {
+    background-color: rgb(var(--fg) / 0.6);
+  }
+  /* The page's own bar is a little wider and sits on the page colour. */
+  html::-webkit-scrollbar {
+    width: 14px;
+  }
+  html::-webkit-scrollbar-track {
+    background: rgb(var(--canvas));
+  }
+  html::-webkit-scrollbar-thumb {
+    border-width: 4px;
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgb(var(--fg) / 0.3) transparent;
+    }
   }
 
   :focus-visible {
@@ -144,7 +213,7 @@
 
   /* A sheet of paper. Stays paper-coloured in dark mode, because it is a document. */
   .sheet {
-    @apply relative overflow-hidden rounded-[2px] bg-paper text-paper-ink shadow-paper;
+    @apply relative overflow-hidden rounded-[2px] bg-paper text-paper-ink shadow-outline;
   }
 
   /* A photo printed for the claim file: white border, slightly crooked, with room for a note. */
@@ -164,7 +233,7 @@
     }
   }
 
-  /* The handler's red pen. */
+  /* The handler's pen. */
   .pen {
     @apply font-hand font-normal;
     color: rgb(var(--pen));
@@ -184,29 +253,80 @@
 
   .hero-scrim {
     background:
-      linear-gradient(0deg, rgb(34 20 74 / 0.92) 0%, rgb(34 20 74 / 0) 45%),
-      linear-gradient(
-        90deg,
-        rgb(34 20 74 / 0.9) 0%,
-        rgb(34 20 74 / 0.62) 50%,
-        rgb(34 20 74 / 0.12) 100%
-      );
+      linear-gradient(0deg, rgb(0 0 0 / 0.92) 0%, rgb(0 0 0 / 0) 45%),
+      linear-gradient(90deg, rgb(0 0 0 / 0.9) 0%, rgb(0 0 0 / 0.62) 50%, rgb(0 0 0 / 0.12) 100%);
   }
 
   /* On narrow screens the text covers the whole photo, so the scrim has to as well. */
   @media (max-width: 1023px) {
     .hero-scrim {
-      background: linear-gradient(0deg, rgb(34 20 74 / 0.94) 0%, rgb(34 20 74 / 0.74) 100%);
+      background: linear-gradient(0deg, rgb(0 0 0 / 0.94) 0%, rgb(0 0 0 / 0.74) 100%);
     }
+  }
+
+  /* Keeps white words readable on a colour photo without flattening it. */
+  .hero-wash {
+    background:
+      radial-gradient(ellipse at center, rgb(20 20 20 / 0.5) 0%, rgb(20 20 20 / 0) 70%),
+      linear-gradient(180deg, rgb(20 20 20 / 0.7) 0%, rgb(20 20 20 / 0.2) 30%, rgb(20 20 20 / 0.75) 100%);
   }
 
   .photo-scrim {
     background: linear-gradient(
       0deg,
-      rgb(23 13 54 / 0.94) 0%,
-      rgb(23 13 54 / 0.55) 50%,
-      rgb(23 13 54 / 0.15) 100%
+      rgb(20 20 20 / 0.92) 0%,
+      rgb(20 20 20 / 0.5) 50%,
+      rgb(20 20 20 / 0.1) 100%
     );
+  }
+
+  /* The home page headline shares the first screen with the car, so it is smaller than display-xl. */
+  .text-hero {
+    @apply font-display font-extrabold;
+    font-size: clamp(3.25rem, 1.6rem + 5.4vw, 7.75rem);
+    line-height: 0.98;
+    overflow-wrap: anywhere;
+  }
+
+  html[lang='am'] .text-hero {
+    font-size: clamp(2.25rem, 1.5rem + 3.2vw, 5rem);
+    line-height: 1.15;
+  }
+
+  /* A photo seen through a diamond. */
+  .diamond {
+    @apply absolute aspect-square overflow-hidden;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    transition:
+      filter 400ms ease,
+      opacity 400ms ease;
+  }
+
+  .diamond img {
+    filter: grayscale(1) contrast(1.06) brightness(var(--lift, 1));
+  }
+
+  /* A paper floating round the car. The stage sets --px and --py from the pointer, and --depth says how far each one moves. */
+  .float {
+    @apply absolute;
+    transform: translate(
+        calc(var(--px, 0) * var(--depth) * 1px),
+        calc(var(--py, 0) * var(--depth) * 1px)
+      )
+      rotate(var(--turn, 0deg));
+    transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* One paper in the "how it works" stage. React sets where it goes for each step. */
+  .filing {
+    @apply absolute;
+    transition:
+      left 900ms cubic-bezier(0.3, 0.8, 0.2, 1),
+      top 900ms cubic-bezier(0.3, 0.8, 0.2, 1),
+      width 900ms cubic-bezier(0.3, 0.8, 0.2, 1),
+      rotate 900ms cubic-bezier(0.3, 0.8, 0.2, 1),
+      filter 600ms ease,
+      opacity 600ms ease;
   }
 
   .tabular {
@@ -220,8 +340,22 @@
   .text-display-md,
   .text-display-sm {
     font-family: theme('fontFamily.display');
-    font-weight: 800;
+    font-weight: 600;
     overflow-wrap: anywhere;
+  }
+
+  /* The app keeps its heavy condensed headlines. */
+  .app .text-display-xl,
+  .app .text-display-lg,
+  .app .text-display-md,
+  .app .text-display-sm {
+    font-weight: 800;
+  }
+
+  /* A small label above a section heading. */
+  .eyebrow {
+    @apply font-sans text-caption font-semibold uppercase text-muted;
+    letter-spacing: 0.18em;
   }
 
   /* Ethiopic letters are much wider than the condensed Latin headline face. */
@@ -239,7 +373,7 @@
     opacity: 0;
   }
 
-  /* Reveal used by the small "how it works" animations; see useInView. */
+  /* Reveal used by the small "how it works" animations. */
   .step-in {
     animation: step-in 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
     animation-delay: calc(var(--i, 0) * 260ms + 150ms);
@@ -273,6 +407,31 @@
     *::after {
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+/* The sign-in page settles in, and its photo drifts very slowly. */
+.login-in {
+  animation: step-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.login-photo {
+  animation: login-drift 24s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-in,
+  .login-photo {
+    animation: none;
+  }
+}
+
+@keyframes login-drift {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.1) translateX(-1.5%);
   }
 }
 
@@ -317,5 +476,23 @@
   to {
     opacity: 1;
     scale: 1;
+  }
+}
+
+/* Outside the layers so it beats the font-medium beside it: without colour, weight marks a problem. */
+.text-danger,
+.text-warn {
+  font-weight: 700;
+}
+
+.bg-ok-soft {
+  box-shadow: inset 0 0 0 1px rgb(var(--fg));
+}
+
+/* Translated headings run longer, and all four steps have to fit on a short laptop screen. */
+@media (min-width: 1024px) and (min-height: 640px) and (max-height: 800px) {
+  html:not([lang^='en']) .pinned-title {
+    font-size: 1.875rem;
+    line-height: 1.12;
   }
 }

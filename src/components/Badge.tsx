@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn';
 export type BadgeTone = 'neutral' | 'ok' | 'warn' | 'danger';
 
 const tones: Record<BadgeTone, string> = {
-  neutral: 'bg-fg/[0.07] text-muted',
+  neutral: 'border border-line',
   ok: 'bg-ok-soft text-ok',
   warn: 'bg-warn-soft text-warn',
   danger: 'bg-danger-soft text-danger',
@@ -22,7 +22,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-micro font-medium',
+        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-micro font-medium',
         tones[tone],
         className,
       )}
@@ -30,4 +30,9 @@ export function Badge({
       {children}
     </span>
   );
+}
+
+/** Goes on anything showing invented claims. */
+export function SampleDataTag() {
+  return <Badge className="shrink-0">Sample data</Badge>;
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
-/** True on the local dev server, where the team needs reminding of what is still missing. */
-export const showPlaceholders = import.meta.env.DEV;
+/** Off unless asked for with VITE_SHOW_PLACEHOLDERS=1, so the site never shows unfinished details. */
+export const showPlaceholders = import.meta.env.VITE_SHOW_PLACEHOLDERS === '1';
 
 /** Marks content the site owner must still supply, on the dev server only. All are listed in the README. */
 export function Placeholder({ children }: { children: ReactNode }) {

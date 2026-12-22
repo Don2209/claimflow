@@ -4,7 +4,7 @@ import { forwardRef, useId, type ComponentPropsWithoutRef, type ReactNode } from
 import { cn } from '@/lib/cn';
 
 const control =
-  'block w-full rounded-md border bg-surface px-3 py-2.5 text-body text-fg transition-colors placeholder:text-muted hover:border-fg/60';
+  'block w-full rounded-xl border bg-surface px-3 py-2.5 text-body text-fg transition-colors placeholder:text-muted hover:border-fg';
 
 function Label({
   htmlFor,
@@ -63,7 +63,7 @@ export const TextField = forwardRef<
         id={id}
         aria-required={required || undefined}
         {...describe(!!error, `${id}-error`)}
-        className={cn(control, error ? 'border-danger' : 'border-line-strong')}
+        className={cn(control, error ? 'border-danger ring-2 ring-danger' : 'border-line-strong')}
       />
       <FieldError id={`${id}-error`} message={error} />
     </div>
@@ -87,7 +87,7 @@ export const TextAreaField = forwardRef<
         id={id}
         aria-required={required || undefined}
         {...describe(!!error, `${id}-error`)}
-        className={cn(control, error ? 'border-danger' : 'border-line-strong')}
+        className={cn(control, error ? 'border-danger ring-2 ring-danger' : 'border-line-strong')}
       />
       <FieldError id={`${id}-error`} message={error} />
     </div>
@@ -114,7 +114,7 @@ export const SelectField = forwardRef<
         id={id}
         aria-required={required || undefined}
         {...describe(!!error, `${id}-error`)}
-        className={cn(control, error ? 'border-danger' : 'border-line-strong')}
+        className={cn(control, error ? 'border-danger ring-2 ring-danger' : 'border-line-strong')}
       >
         <option value="" disabled={required}>
           Select
@@ -167,14 +167,14 @@ export function FormNotice({
 }: {
   tone: 'ok' | 'danger';
   title: string;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   const Icon = tone === 'ok' ? CheckCircle2 : AlertCircle;
   return (
     <div
       role={tone === 'ok' ? 'status' : 'alert'}
       className={cn(
-        'flex gap-3 rounded-lg p-4 text-small',
+        'flex gap-3 rounded-2xl p-4 text-small',
         tone === 'ok' ? 'bg-ok-soft' : 'bg-danger-soft',
       )}
     >
@@ -184,7 +184,7 @@ export function FormNotice({
       />
       <div>
         <p className="font-semibold text-fg">{title}</p>
-        <div className="mt-1 text-fg">{children}</div>
+        {children && <div className="mt-1 text-fg">{children}</div>}
       </div>
     </div>
   );

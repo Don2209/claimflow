@@ -7,7 +7,16 @@ export interface TabItem {
   content: ReactNode;
 }
 
-export function Tabs({ items, label }: { items: TabItem[]; label: string }) {
+export function Tabs({
+  items,
+  label,
+  large,
+}: {
+  items: TabItem[];
+  label: string;
+  /** Tabs set as headlines, for when the choices are the point of the section. */
+  large?: boolean;
+}) {
   const baseId = useId();
   const [active, setActive] = useState(0);
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -38,7 +47,10 @@ export function Tabs({ items, label }: { items: TabItem[]; label: string }) {
         role="tablist"
         aria-label={label}
         onKeyDown={onKeyDown}
-        className="flex flex-wrap gap-1 border-b border-line"
+        className={cn(
+          'flex flex-wrap',
+          large ? 'gap-x-8 lg:gap-x-12' : 'gap-1 border-b border-line',
+        )}
       >
         {items.map((item, index) => (
           <button
@@ -54,7 +66,10 @@ export function Tabs({ items, label }: { items: TabItem[]; label: string }) {
             tabIndex={active === index ? 0 : -1}
             onClick={() => setActive(index)}
             className={cn(
-              '-mb-px min-h-11 border-b-2 px-3 py-2 text-small font-medium transition-colors sm:px-4 sm:text-body',
+              'transition-colors',
+              large
+                ? 'border-b-4 pb-1 text-display-lg'
+                : '-mb-px min-h-11 border-b-2 px-3 py-2 text-small font-medium sm:px-4 sm:text-body',
               active === index
                 ? 'border-accent text-fg'
                 : 'border-transparent text-muted hover:text-fg',

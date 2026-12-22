@@ -35,7 +35,7 @@ export default defineConfig({
   },
   ssr: {
     // These packages ship module formats Node cannot load directly, so bundle them for prerendering.
-    noExternal: ['react-helmet-async', 'framer-motion', 'react-router-dom', 'lucide-react'],
+    noExternal: ['react-helmet-async', 'framer-motion', 'lucide-react'],
   },
   build: {
     target: 'es2020',

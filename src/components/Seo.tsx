@@ -1,42 +1,27 @@
 import { Helmet } from 'react-helmet-async';
-import {
-  isDraftLanguage,
-  lang,
-  langPrefix,
-  languages,
-  pathInLanguage,
-  translatedRoutes,
-} from '@/i18n/languages';
+import { isDraftLanguage, lang, languages } from '@/i18n/languages';
 import { siteUrl } from '@/lib/site';
 
 export interface SeoProps {
   title: string;
   description: string;
-  path: string;
-  noindex?: boolean;
 }
 
-export function Seo({ title, description, path, noindex }: SeoProps) {
-  const url = `${siteUrl}${langPrefix}${path === '/' ? (langPrefix ? '/' : '') : path}`;
-  const alternates = translatedRoutes.includes(path)
-    ? languages.filter((language) => language.reviewed)
-    : [];
+export function Seo({ title, description }: SeoProps) {
+  const address = (code: string) => `${siteUrl}/${code === 'en' ? '' : `${code}/`}`;
+  const url = address(lang);
+  const alternates = languages.filter((language) => language.reviewed);
   const image = `${siteUrl}/og-image.png`;
 
   return (
     <Helmet htmlAttributes={{ lang: lang === 'en' ? 'en-GB' : lang }}>
       {alternates.map(({ code }) => (
-        <link
-          key={code}
-          rel="alternate"
-          hrefLang={code}
-          href={`${siteUrl}${pathInLanguage(code, path)}`}
-        />
+        <link key={code} rel="alternate" hrefLang={code} href={address(code)} />
       ))}
       <title>{title}</title>
       <meta name="description" content={description} />
       <link rel="canonical" href={url} />
-      {(noindex || isDraftLanguage) && <meta name="robots" content="noindex" />}
+      {isDraftLanguage && <meta name="robots" content="noindex" />}
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content="ClaimsFlow" />
       <meta property="og:locale" content="en_GB" />

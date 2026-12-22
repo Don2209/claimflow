@@ -61,7 +61,6 @@ export default {
   classes: {
     title: 'Kila aina ya hasara ina makaratasi yake',
     lead: 'Weka hati mnazohitaji kwa kila aina. Hizi ni mwanzo tu, na ninyi ndio mnaoamua kinachohitajika.',
-    link: { label: 'Tazama orodha tano za kuanzia' },
     groups: [
       {
         title: 'Magari',
@@ -173,7 +172,6 @@ export default {
       { title: 'Ruhusa kulingana na wajibu', body: 'Watu huona tu kile wajibu wao unachohitaji.' },
       { title: 'Imesimbwa', body: 'Inaposafirishwa na inapohifadhiwa.' },
     ],
-    link: 'Soma kuhusu usalama na ulinzi wa data',
   },
   whoFor: {
     title: 'Ni kwa ajili ya nani',
@@ -187,7 +185,6 @@ export default {
           'Dashibodi inayoonyesha madai yanayosubiri na kwa muda gani',
           'Inafanya kazi sambamba na mfumo wenu wa madai',
         ],
-        link: { label: 'Tazama inavyofanya kazi kwa kampuni za bima' },
       },
       {
         label: 'Mawakala',
@@ -198,7 +195,6 @@ export default {
           'Tazama orodha ikitiwa alama hati zinapofika',
           'Picha za simu zinakubaliwa',
         ],
-        link: { label: 'Tazama inavyofanya kazi kwa mawakala' },
       },
       {
         label: 'Watathmini wa hasara',
@@ -209,7 +205,6 @@ export default {
           'Nukuu hulinganishwa na ripoti ya mtathmini',
           'Muhtasari wa muundo mmoja kwa kila faili',
         ],
-        link: { label: 'Tazama inavyofanya kazi kwa watathmini' },
       },
       {
         label: 'TPA na mifuko ya matibabu',
@@ -220,7 +215,6 @@ export default {
           'Kiasi kimetenganishwa kwa sarafu',
           'Muhtasari wazi kwa wanaokagua',
         ],
-        link: { label: 'Zungumza nasi kuhusu mfuko wenu' },
       },
     ],
   },
@@ -239,62 +233,21 @@ export default {
   },
   statusNote: 'Bado inatengenezwa. Nafasi za kwanza za majaribio ziko wazi.',
   ui: {
-    solutions: 'Suluhisho',
     skip: 'Ruka hadi kwenye maudhui',
     optional: '(si lazima)',
     language: 'Lugha',
-    englishOnly: 'Ukurasa huu uko kwa Kiingereza kwa sasa.',
     themeToggle: 'Badilisha kati ya mwanga na giza',
     emailTitle: 'Programu yako ya barua pepe inapaswa kufunguka sasa',
     emailBody: 'Taarifa zako ziko kwenye ujumbe. Bonyeza tuma kumaliza, au tuandikie kwa',
   },
-  solutionsNav: [
-    { label: 'Kampuni za bima', blurb: 'Magari, mazishi na maisha, matibabu, mali, kilimo' },
-    { label: 'Mawakala', blurb: 'Wasilisha na fuatilia hati za wateja' },
-    { label: 'Watathmini wa hasara', blurb: 'Kusanya na kagua hati' },
-  ],
-  mainNav: [
-    { label: 'Bidhaa' },
-    { label: 'Usalama' },
-    { label: 'Mpango wa majaribio' },
-    { label: 'Maswali' },
-    { label: 'Kuhusu' },
-  ],
+  mainNav: [{ label: 'Bidhaa' }, { label: 'Usalama' }, { label: 'Mpango wa majaribio' }],
   footer: {
     blurb: 'Hati za madai ya bima kwa msaada wa AI. Inaandaa faili. Watu wako wanaamua.',
     disclosure:
       'ClaimsFlow bado inatengenezwa na haijaanza majaribio. Data ya mfano inaonekana kote kwenye tovuti hii, na kila jina, namba na hati ni ya kubuni. Picha ni za kielelezo na hazionyeshi wateja wa ClaimsFlow wala madai yao.',
     company: 'ClaimsFlow ni bidhaa ya VisynTech (Visyn Technologies).',
     madeIn: 'Imetengenezwa Harare',
-    columns: [
-      {
-        title: 'Bidhaa',
-        links: [
-          { label: 'Muhtasari' },
-          { label: 'Usalama na ulinzi wa data' },
-          { label: 'Mpango wa majaribio' },
-          { label: 'Maswali' },
-        ],
-      },
-      {
-        title: 'Suluhisho',
-        links: [
-          { label: 'Kampuni za bima' },
-          { label: 'Mawakala' },
-          { label: 'Watathmini wa hasara' },
-        ],
-      },
-      { title: 'Kampuni', links: [{ label: 'Kuhusu VisynTech' }, { label: 'Weka onyesho' }] },
-      {
-        title: 'Kisheria',
-        links: [{ label: 'Faragha' }, { label: 'Masharti' }, { label: 'Wapiga picha' }],
-      },
-    ],
-  },
-  demoMeta: {
-    title: 'Weka nafasi ya onyesho la dakika 20 | ClaimsFlow',
-    description:
-      'Weka nafasi ya onyesho la ClaimsFlow la dakika 20. Ona jinsi inavyosoma, kupanga na kukagua hati za madai, na uulize chochote.',
+    legal: ['Faragha', 'Masharti', 'Wapiga picha'],
   },
   demoPage: {
     title: 'Weka nafasi ya onyesho la dakika 20',

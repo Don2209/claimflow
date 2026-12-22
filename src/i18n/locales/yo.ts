@@ -61,7 +61,6 @@ export default {
   classes: {
     title: 'Iru adanu kọọkan ni awọn iwe tirẹ',
     lead: 'Ẹ ṣeto awọn iwe ti ẹ nilo fun iru kọọkan. Ibẹrẹ nikan ni iwọnyi, ẹyin ni ẹ n pinnu ohun ti o jẹ dandan.',
-    link: { label: 'Wo atokọ ibẹrẹ marun' },
     groups: [
       {
         title: 'Ọkọ',
@@ -171,7 +170,6 @@ export default {
       { title: 'Iwọle gẹgẹ bi ipa', body: 'Awọn eniyan n ri ohun ti ipa wọn nilo nikan.' },
       { title: 'A ti pa a ni koodu', body: 'Nigba gbigbe ati nigba ipamọ.' },
     ],
-    link: 'Ka nipa aabo ati idaabobo data',
   },
   whoFor: {
     title: 'Ta ni o wa fun',
@@ -185,7 +183,6 @@ export default {
           'Pẹpẹ alaye ti o n fi awọn ibeere to n duro han ati fun igba melo',
           'O n ṣiṣẹ pẹlu eto ibeere yin',
         ],
-        link: { label: 'Wo bi o ṣe n ṣiṣẹ fun awọn ile-iṣẹ iṣeduro' },
       },
       {
         label: 'Awọn aṣoju',
@@ -196,7 +193,6 @@ export default {
           'Wo atokọ ti n samisi bi awọn iwe ṣe n de',
           'A n gba awọn aworan foonu',
         ],
-        link: { label: 'Wo bi o ṣe n ṣiṣẹ fun awọn aṣoju' },
       },
       {
         label: 'Awọn oluyẹwo adanu',
@@ -207,7 +203,6 @@ export default {
           'A n fi iṣiro wé ijabọ oluyẹwo',
           'Akopọ kan naa lori gbogbo faili',
         ],
-        link: { label: 'Wo bi o ṣe n ṣiṣẹ fun awọn oluyẹwo' },
       },
       {
         label: 'TPA ati awọn owo ilera',
@@ -218,7 +213,6 @@ export default {
           'A ya iye owo sọtọ gẹgẹ bi iru owo',
           'Akopọ ti o han fun awọn ti n ṣe atunyẹwo',
         ],
-        link: { label: 'Ba wa sọrọ nipa owo yin' },
       },
     ],
   },
@@ -237,27 +231,14 @@ export default {
   },
   statusNote: 'A si n ṣe e lọwọ. Awọn aaye idanwo akọkọ ṣi silẹ.',
   ui: {
-    solutions: 'Awọn ojutu',
     skip: 'Fo si akoonu',
     optional: '(ko jẹ dandan)',
     language: 'Ede',
-    englishOnly: 'Oju-iwe yii wa ni ede Gẹẹsi fun bayi.',
     themeToggle: 'Yipada laarin imọlẹ ati okunkun',
     emailTitle: 'Ohun elo imeeli yin yẹ ki o ṣi bayi',
     emailBody: 'Awọn alaye yin wa ninu ifiranṣẹ naa. Tẹ fi ranṣẹ lati pari, tabi kọ si wa ni',
   },
-  solutionsNav: [
-    { label: 'Awọn ile-iṣẹ iṣeduro', blurb: 'Ọkọ, isinku ati ẹmi, ilera, ohun-ini, iṣẹ-ogbin' },
-    { label: 'Awọn aṣoju', blurb: 'Fi silẹ ki o si tọpa awọn iwe onibara' },
-    { label: 'Awọn oluyẹwo adanu', blurb: 'Ko jọ ki o si ṣayẹwo awọn iwe' },
-  ],
-  mainNav: [
-    { label: 'Ọja' },
-    { label: 'Aabo' },
-    { label: 'Eto idanwo' },
-    { label: 'Awọn ibeere' },
-    { label: 'Nipa wa' },
-  ],
+  mainNav: [{ label: 'Ọja' }, { label: 'Aabo' }, { label: 'Eto idanwo' }],
   footer: {
     blurb:
       'Awọn iwe ibeere iṣeduro pẹlu iranlọwọ AI. O n pese faili silẹ. Awọn eniyan yin ni o n pinnu.',
@@ -265,35 +246,7 @@ export default {
       'A si n ṣe ClaimsFlow lọwọ, ko si ti bẹrẹ idanwo. Data apẹẹrẹ wa jakejado aaye yii, gbogbo orukọ, nọmba ati iwe jẹ itan-ọkan. Awọn aworan jẹ apẹẹrẹ, wọn ko fi awọn onibara ClaimsFlow tabi awọn ibeere wọn han.',
     company: 'ClaimsFlow jẹ ọja ti VisynTech (Visyn Technologies).',
     madeIn: 'A ṣe e ni Harare',
-    columns: [
-      {
-        title: 'Ọja',
-        links: [
-          { label: 'Akopọ' },
-          { label: 'Aabo ati idaabobo data' },
-          { label: 'Eto idanwo' },
-          { label: 'Awọn ibeere' },
-        ],
-      },
-      {
-        title: 'Awọn ojutu',
-        links: [
-          { label: 'Awọn ile-iṣẹ iṣeduro' },
-          { label: 'Awọn aṣoju' },
-          { label: 'Awọn oluyẹwo adanu' },
-        ],
-      },
-      { title: 'Ile-iṣẹ', links: [{ label: 'Nipa VisynTech' }, { label: 'Ṣe ifiṣura ifihan' }] },
-      {
-        title: 'Ofin',
-        links: [{ label: 'Aṣiri' }, { label: 'Awọn ofin' }, { label: 'Awọn oluyaworan' }],
-      },
-    ],
-  },
-  demoMeta: {
-    title: 'Ṣe ifiṣura ifihan iṣẹju 20 | ClaimsFlow',
-    description:
-      'Ṣe ifiṣura ifihan ClaimsFlow iṣẹju 20. Wo bi o ṣe n ka, to ati ṣayẹwo awọn iwe ibeere, ki o si beere ohunkohun.',
+    legal: ['Aṣiri', 'Awọn ofin', 'Awọn oluyaworan'],
   },
   demoPage: {
     title: 'Ṣe ifiṣura ifihan iṣẹju 20',

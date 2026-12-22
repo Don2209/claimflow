@@ -61,7 +61,6 @@ export default {
   classes: {
     title: 'Rudzi rwega rwega rwekurasikirwa rune mapepa arwo',
     lead: 'Sarudzai magwaro amunoda parumwe norumwe. Aya ndiwo mavambo chete, imi ndimi munosarudza zvinodiwa.',
-    link: { label: 'Ona rondedzero shanu dzekutanga' },
     groups: [
       {
         title: 'Motokari',
@@ -180,7 +179,6 @@ export default {
       { title: 'Mvumo zvichienderana nebasa', body: 'Vanhu vanoona zvinodiwa nebasa ravo chete.' },
       { title: 'Yakavharidzirwa', body: 'Pakutumirwa uye pakuchengetwa.' },
     ],
-    link: 'Verengai nezvekuchengetedzwa kweruzivo',
   },
   whoFor: {
     title: 'Ndeyani',
@@ -194,7 +192,6 @@ export default {
           'Dashboard inoratidza zvikumbiro zviri kumirira uye kwenguva yakareba sei',
           'Inoshanda pamwe chete nesisitimu yenyu yezvikumbiro',
         ],
-        link: { label: 'Onai mashandiro ayo kumainishuwarenzi' },
       },
       {
         label: 'Mabroker',
@@ -205,7 +202,6 @@ export default {
           'Onai rondedzero ichimakwa magwaro achisvika',
           'Mifananidzo yefoni inogamuchirwa',
         ],
-        link: { label: 'Onai mashandiro ayo kumabroker' },
       },
       {
         label: 'Vaongorori vekurasikirwa',
@@ -216,7 +212,6 @@ export default {
           'Maquotation anoenzaniswa negwaro remuongorori',
           'Pfupiso yakafanana pafaira rimwe nerimwe',
         ],
-        link: { label: 'Onai mashandiro ayo kuvaongorori' },
       },
       {
         label: 'MaTPA nezvikwata zvemedical aid',
@@ -227,7 +222,6 @@ export default {
           'Mari dzakapatsanurwa nerudzi rwadzo',
           'Pfupiso dzakajeka dzevanhu vanoongorora',
         ],
-        link: { label: 'Taurai nesu nezvechikwata chenyu' },
       },
     ],
   },
@@ -246,26 +240,17 @@ export default {
   },
   statusNote: 'Ichiri kugadzirwa. Nzvimbo dzekutanga dzekuyedza dzakavhurika.',
   ui: {
-    solutions: 'Mhinduro',
     skip: 'Enda kune zviri mukati',
     optional: '(kana muchida)',
     language: 'Mutauro',
-    englishOnly: 'Peji iri riri muChirungu parizvino.',
     themeToggle: 'Chinja pakati pechiedza nerima',
     emailTitle: 'Email yenyu inofanira kunge yavhurika',
     emailBody: 'Ruzivo rwenyu rwuri mumharidzo. Dzvanyai send kuti mupedze, kana titumirei pa',
   },
-  solutionsNav: [
-    { label: 'Mainishuwarenzi', blurb: 'Motokari, mariro neupenyu, kurapwa, zvivakwa, kurima' },
-    { label: 'Mabroker', blurb: 'Tumirai nekutevera magwaro evatengi' },
-    { label: 'Vaongorori vekurasikirwa', blurb: 'Unganidzai nekutarisa magwaro' },
-  ],
   mainNav: [
     { label: 'Chigadzirwa' },
     { label: 'Kuchengetedza' },
     { label: 'Chirongwa chekuyedza' },
-    { label: 'Mibvunzo' },
-    { label: 'Nezvedu' },
   ],
   footer: {
     blurb:
@@ -274,38 +259,7 @@ export default {
       'ClaimsFlow ichiri kugadzirwa uye haisati yatanga kuyedzwa. Mienzaniso iri pasaiti iyi, uye mazita, nhamba nemagwaro ese ndeekunyepedzera. Mifananidzo ndeyekuenzanisira uye hairatidzi vatengi veClaimsFlow kana zvikumbiro zvavo.',
     company: 'ClaimsFlow chigadzirwa cheVisynTech (Visyn Technologies).',
     madeIn: 'Yakagadzirwa muHarare',
-    columns: [
-      {
-        title: 'Chigadzirwa',
-        links: [
-          { label: 'Tarisiro yese' },
-          { label: 'Kuchengetedza ruzivo' },
-          { label: 'Chirongwa chekuyedza' },
-          { label: 'Mibvunzo' },
-        ],
-      },
-      {
-        title: 'Mhinduro',
-        links: [
-          { label: 'Mainishuwarenzi' },
-          { label: 'Mabroker' },
-          { label: 'Vaongorori vekurasikirwa' },
-        ],
-      },
-      {
-        title: 'Kambani',
-        links: [{ label: 'NezveVisynTech' }, { label: 'Bhukai demo' }],
-      },
-      {
-        title: 'Zvemutemo',
-        links: [{ label: 'Pachivande' }, { label: 'Mitemo' }, { label: 'Vatori vemifananidzo' }],
-      },
-    ],
-  },
-  demoMeta: {
-    title: 'Bhukai demo yemaminitsi 20 | ClaimsFlow',
-    description:
-      'Bhukai demo yeClaimsFlow yemaminitsi 20. Onai mainoverenga, kuronga nekutarisa magwaro ezvikumbiro, mobvunza chero chinhu.',
+    legal: ['Pachivande', 'Mitemo', 'Vatori vemifananidzo'],
   },
   demoPage: {
     title: 'Bhukai demo yemaminitsi 20',

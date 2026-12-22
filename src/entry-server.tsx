@@ -2,20 +2,16 @@ import { Writable } from 'node:stream';
 import { StrictMode } from 'react';
 import { renderToPipeableStream } from 'react-dom/server';
 import { HelmetProvider, type HelmetServerState } from 'react-helmet-async';
-import { StaticRouter } from 'react-router-dom/server';
 import { App } from './App';
 import { preloadMotion } from './lib/motion';
-import { basePath, languages, translatedRoutes as translated } from './i18n/languages';
-import { routerFuture, routes } from './routes';
+import { languages } from './i18n/languages';
 
-export const routePaths = routes.map((route) => route.path);
-export const translatedRoutes = translated;
-export const languageCodes = languages
-  .filter((language) => language.reviewed)
-  .map((language) => language.code);
+/** Every language the site is built in, and the ones checked well enough for search engines. */
+export const languageCodes = languages.map(({ code }) => code);
+export const reviewed = languages.filter((language) => language.reviewed).map(({ code }) => code);
 
-/** Renders one route to HTML for scripts/prerender.mjs, waiting for all lazy chunks. */
-export async function render(url: string): Promise<{ html: string; head: string }> {
+/** Renders the page to HTML for scripts/prerender.mjs, waiting for all lazy chunks. */
+export async function render(): Promise<{ html: string; head: string }> {
   await preloadMotion();
   const helmetContext: { helmet?: HelmetServerState } = {};
 
@@ -39,13 +35,7 @@ export async function render(url: string): Promise<{ html: string; head: string 
     const { pipe } = renderToPipeableStream(
       <StrictMode>
         <HelmetProvider context={helmetContext}>
-          <StaticRouter
-            basename={basePath || '/'}
-            location={`${basePath}${url}`}
-            future={routerFuture}
-          >
-            <App />
-          </StaticRouter>
+          <App />
         </HelmetProvider>
       </StrictMode>,
       {

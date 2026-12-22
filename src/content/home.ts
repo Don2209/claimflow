@@ -13,6 +13,17 @@ export const hero = t('hero', {
   sub: "ClaimsFlow reads, sorts and checks the documents behind every claim, flags what's missing or doesn't match, and hands your team a clean summary, alongside the systems you already use.",
 });
 
+/** The row of plain facts under the hero photo. Each restates something said further down. */
+export const heroFacts = t('heroFacts', {
+  how: 'See how it works',
+  items: [
+    { title: 'Reads every document', body: 'Scans, phone photos and handwritten claim forms.' },
+    { title: 'Flags what is missing', body: 'Checked against the checklist you set for each class.' },
+    { title: 'Your people decide', body: 'It never approves or rejects a claim.' },
+    { title: 'Keeps your systems', body: 'Hands over clean data by export or integration.' },
+  ],
+});
+
 /** Words on the sample claim file in the hero. The photo is real; the file is fictional. */
 export const heroFile = t('heroFile', {
   label:
@@ -74,7 +85,6 @@ export const demoSection = {
 export const classes = t('classes', {
   title: 'Every class of loss has its own paper trail',
   lead: 'Set the documents you need for each one. These are starting points, and you decide what is required.',
-  link: { label: 'See all five starter checklists', to: '/solutions/insurers' },
   groups: [
     {
       title: 'Motor',
@@ -194,7 +204,6 @@ export const securityTeaser = t('securityTeaser', {
     { title: 'Role-based access', body: 'People see only what their role requires.' },
     { title: 'Encrypted', body: 'In transit and at rest.' },
   ],
-  link: 'Read about security and data protection',
 });
 
 export const whoFor: {
@@ -206,7 +215,6 @@ export const whoFor: {
     title: string;
     body: string;
     points: string[];
-    link: { label: string; to: string };
   }[];
 } = t('whoFor', {
   title: 'Who it is for',
@@ -222,7 +230,6 @@ export const whoFor: {
         'A dashboard showing which claims are waiting and for how long',
         'Works alongside your claims system',
       ],
-      link: { label: 'See how it works for insurers', to: '/solutions/insurers' },
     },
     {
       id: 'brokers',
@@ -235,7 +242,6 @@ export const whoFor: {
         'See the checklist tick off as documents land',
         'Phone photos are fine',
       ],
-      link: { label: 'See how it works for brokers', to: '/solutions/brokers' },
     },
     {
       id: 'adjusters',
@@ -248,7 +254,6 @@ export const whoFor: {
         "Quotes compared against the assessor's report",
         'The same summary format on every file',
       ],
-      link: { label: 'See how it works for loss adjusters', to: '/solutions/loss-adjusters' },
     },
     {
       id: 'funds',
@@ -261,7 +266,6 @@ export const whoFor: {
         'Amounts kept distinct by currency',
         'Clear summaries for the people who review',
       ],
-      link: { label: 'Talk to us about your fund', to: '/demo' },
     },
   ],
 });
@@ -278,5 +282,121 @@ export const pilotBand = t('pilotBand', {
 
 export const faqSection = {
   title: 'Common questions',
-  link: 'See all questions',
+};
+
+/**
+ * English only, so translated pages show `classes` and `whoFor` instead.
+ * The documents follow the starter checklists in server/industries.ts. Keep the two in step.
+ */
+export const industriesSection: {
+  title: string;
+  lead: string;
+  note: string;
+  items: {
+    name: string;
+    files: string;
+    documents: string[];
+    missing: string;
+    catches: string;
+    ask: string;
+  }[];
+} = {
+  title: 'It starts with insurance. The same paper chase is everywhere.',
+  lead: 'Wherever a decision waits for a complete file, ClaimsFlow can be set up to collect it, sort it and check it.',
+  note: 'These are starting checklists. You decide what is required.',
+  items: [
+    {
+      name: 'Insurance claims',
+      files: 'Motor, property, medical, funeral and agriculture claims',
+      documents: [
+        'Claim form',
+        "Driver's licence",
+        'Vehicle registration',
+        'Police report',
+        'Repair quote',
+        "Assessor's report",
+      ],
+      missing: 'Police report',
+      catches:
+        'Flags a registration that differs between the claim form and the quote, or a loss outside the policy dates. For insurers, brokers, loss adjusters and medical aid funds.',
+      ask: 'Book a 20-minute demo',
+    },
+    {
+      name: 'Bank loans',
+      files: 'Personal, business, home and vehicle loans',
+      documents: [
+        'Loan application',
+        'ID document',
+        'Payslip',
+        'Bank statement',
+        'Proof of address',
+        "Employer's letter",
+      ],
+      missing: 'Bank statement',
+      catches: 'Flags an expired ID, an old payslip, or an ID number that differs across the file.',
+      ask: 'Talk to us about loans',
+    },
+    {
+      name: 'Law firms',
+      files: 'Litigation, conveyancing, estates, family and contracts',
+      documents: [
+        'Engagement letter',
+        'ID document',
+        'Sale agreement',
+        'Title deed',
+        'Tax clearance',
+        'Power of attorney',
+      ],
+      missing: 'Tax clearance',
+      catches:
+        'Flags names, case numbers and dates that differ between documents. It gives no legal advice.',
+      ask: 'Talk to us about your matters',
+    },
+    {
+      name: 'Customs clearing',
+      files: 'Imports, exports and transit shipments',
+      documents: [
+        'Commercial invoice',
+        'Packing list',
+        'Bill of lading',
+        'Certificate of origin',
+        'Tax clearance',
+        'Import permit',
+      ],
+      missing: 'Certificate of origin',
+      catches:
+        'Flags weights and package counts that differ between the invoice and the packing list.',
+      ask: 'Talk to us about clearing',
+    },
+    {
+      name: 'Property',
+      files: 'Tenant applications, leases and sales',
+      documents: [
+        'Tenant application',
+        'ID document',
+        'Payslip',
+        'Bank statement',
+        'Reference letter',
+        "Employer's letter",
+      ],
+      missing: 'Payslip',
+      catches: 'Flags income on the form that differs from the payslip, and IDs that have expired.',
+      ask: 'Talk to us about property',
+    },
+    {
+      name: 'Staff onboarding',
+      files: 'Paperwork for new employees, after the decision to hire',
+      documents: [
+        'Employment contract',
+        'ID document',
+        'Bank details',
+        'Tax details',
+        'Qualification',
+        'Reference letter',
+      ],
+      missing: 'Tax details',
+      catches: 'Flags names that differ between documents, and IDs and permits that have expired.',
+      ask: 'Talk to us about onboarding',
+    },
+  ],
 };

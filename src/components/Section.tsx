@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { Container } from './Container';
+import { Reveal } from './Parallax';
 
 type Tone = 'canvas' | 'surface' | 'sunken' | 'ink' | 'sun';
 
@@ -42,12 +43,12 @@ export function Section({
     >
       <Container>
         {title && (
-          <div className="mb-10 max-w-5xl sm:mb-14">
+          <Reveal className="mb-10 max-w-5xl sm:mb-14">
             <h2 id={headingId} className={compact ? 'text-display-md' : 'text-display-lg'}>
               {title}
             </h2>
             {lead && <p className="mt-5 max-w-prose text-lead text-muted">{lead}</p>}
-          </div>
+          </Reveal>
         )}
         {children}
       </Container>

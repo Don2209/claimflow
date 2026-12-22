@@ -1,14 +1,7 @@
 import { t } from '@/i18n/localize';
-import type { PageMeta } from './types';
-
-export const demoMeta: PageMeta = t('demoMeta', {
-  title: 'Book a 20-minute demo | ClaimsFlow',
-  description:
-    'Book a 20-minute ClaimsFlow demo. See how it reads, sorts and checks claim documents, and ask us anything about fit, hosting or pricing.',
-});
 
 export const demoPage = t('demoPage', {
-  title: 'Book a 20-minute demo',
+  title: 'Book a demo, or join the pilot',
   lead: "We'll walk through a sample claim, then talk about the way your claims arrive.",
   replyLine: "We'll reply within one working day.",
   direct: {
@@ -49,7 +42,6 @@ export const demoPage = t('demoPage', {
     },
     submit: 'Request a demo',
     submitting: 'Sending request',
-    successTitle: 'Demo request sent',
     successBody: "Thank you. We'll reply within one working day.",
     errorTitle: 'Your request was not sent',
     errorBody: 'Try again, or email us directly at',

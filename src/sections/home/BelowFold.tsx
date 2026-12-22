@@ -1,31 +1,36 @@
 import { demoSection } from '@/content/home';
 import { lang } from '@/i18n/languages';
 import { DemoSection } from '../shared/DemoSection';
-import { BuiltFor } from './BuiltFor';
+import { Booking } from './Booking';
 import { ClassesOfLoss } from './ClassesOfLoss';
-import { FaqTeaser } from './FaqTeaser';
+import { Questions } from './Questions';
 import { HowItWorks } from './HowItWorks';
 import { HumanInLoop } from './HumanInLoop';
+import { Industries } from './Industries';
 import { PilotBand } from './PilotBand';
-import { SecurityTeaser } from './SecurityTeaser';
 import { WhoFor } from './WhoFor';
-import { WorksWithSystems } from './WorksWithSystems';
 
 /** Everything after the problem section. Loaded as a separate chunk to keep first load light. */
 export default function BelowFold() {
   return (
     <>
       <HowItWorks />
-      {/* The interactive demo and FAQ are English only, so translated pages leave them out. */}
-      {lang === 'en' && <DemoSection {...demoSection} />}
-      <ClassesOfLoss />
-      <BuiltFor />
-      <WorksWithSystems />
+      {/* The demo, the industries and the FAQ are English only. Translated pages keep the insurance sections. */}
+      {lang === 'en' ? (
+        <>
+          <DemoSection {...demoSection} tone="sun" />
+          <Industries />
+        </>
+      ) : (
+        <>
+          <ClassesOfLoss />
+          <WhoFor />
+        </>
+      )}
       <HumanInLoop />
-      <SecurityTeaser />
-      <WhoFor />
       <PilotBand />
-      {lang === 'en' && <FaqTeaser />}
+      {lang === 'en' ? <Questions /> : <div className="pb-section" />}
+      <Booking />
     </>
   );
 }

@@ -1,16 +1,3 @@
-import type { PageMeta } from './types';
-
-export const faqMeta: PageMeta = {
-  title: 'Questions about ClaimsFlow | FAQ',
-  description:
-    'Plain answers on how ClaimsFlow works with your claims system, what it can read, where data is stored, pricing and setup.',
-};
-
-export const faqPage = {
-  title: 'Questions we expect from a Head of Claims',
-  lead: 'Short answers. If yours is not here, ask us directly.',
-};
-
 export const faqs = [
   {
     question: 'Does ClaimsFlow replace our claims system?',
@@ -35,7 +22,7 @@ export const faqs = [
   {
     question: 'Where is our data stored?',
     answer:
-      'You choose. ClaimsFlow offers cloud, in-country and on-premises hosting, so insurers that need data kept in their own country or on their own servers can ask for that. We will confirm what is possible where you are. See the security page for details.',
+      'You choose. ClaimsFlow offers cloud, in-country and on-premises hosting, so insurers that need data kept in their own country or on their own servers can ask for that. We will confirm what is possible where you are.',
   },
   {
     question: 'How does pricing work?',

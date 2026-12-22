@@ -1,3 +1,4 @@
+import { lang } from '@/i18n/languages';
 import { t } from '@/i18n/localize';
 import type { Cta } from './types';
 
@@ -19,45 +20,44 @@ export const placeholderText = t('placeholderText', {
 });
 
 export const ctas = t('ctas', {
-  demo: { label: 'Book a 20-minute demo', to: '/demo' },
-  pilot: { label: 'Join the pilot programme', to: '/pilot' },
+  demo: { label: 'Book a 20-minute demo', href: '#book' },
+  pilot: { label: 'Join the pilot programme', href: '#pilot' },
 } satisfies Record<string, Cta>);
 
 export const statusNote = t('statusNote', 'In development. First pilot places are open.');
 
 /** Short pieces of interface text used by components. */
 export const ui = t('ui', {
-  solutions: 'Solutions',
   skip: 'Skip to content',
+  login: 'Log in',
   optional: '(optional)',
   language: 'Language',
-  englishOnly: 'This page is in English for now.',
   themeToggle: 'Switch between light and dark mode',
   emailTitle: 'Your email app should now be open',
   emailBody: 'Your details are in the message. Press send to finish, or write to us at',
 });
 
-export const solutionsNav = t('solutionsNav', [
-  {
-    label: 'Insurers',
-    to: '/solutions/insurers',
-    blurb: 'Motor, funeral and life, medical, property, agriculture',
-  },
-  { label: 'Brokers', to: '/solutions/brokers', blurb: 'Submit and track client documents' },
-  {
-    label: 'Loss adjusters',
-    to: '/solutions/loss-adjusters',
-    blurb: 'Assemble and check document bundles',
-  },
+/** Jumps to sections of the page. The first three are translated. */
+const sections = t('mainNav', [
+  { label: 'How it works', href: '#how' },
+  { label: 'Security', href: '#security' },
+  { label: 'Pilot programme', href: '#pilot' },
 ]);
 
-export const mainNav = t('mainNav', [
-  { label: 'Product', to: '/product' },
-  { label: 'Security', to: '/security' },
-  { label: 'Pilot programme', to: '/pilot' },
-  { label: 'FAQ', to: '/faq' },
-  { label: 'About', to: '/about' },
-]);
+/** The demo, the industries and the questions are only on the English page. */
+// The pilot is reached from its own section and the booking form, not from the menu.
+const withoutPilot = sections.filter((item) => item.href !== '#pilot');
+
+export const mainNav =
+  lang === 'en'
+    ? [
+        withoutPilot[0],
+        { label: 'Try it', href: '#try-it' },
+        { label: 'Industries', href: '#industries' },
+        ...withoutPilot.slice(1),
+        { label: 'Questions', href: '#questions' },
+      ]
+    : withoutPilot;
 
 export const footer = t('footer', {
   blurb: 'AI-assisted claims documentation for insurers. It prepares the file. Your people decide.',
@@ -65,51 +65,8 @@ export const footer = t('footer', {
     'ClaimsFlow is in development and has not yet started pilots. Sample data appears throughout this site, and every name, number and document in it is fictional. Photographs are illustrative and do not show ClaimsFlow customers or their claims.',
   company: 'ClaimsFlow is a product of VisynTech (Visyn Technologies).',
   madeIn: 'Made in Harare',
-  columns: [
-    {
-      title: 'Product',
-      links: [
-        { label: 'Overview', to: '/product' },
-        { label: 'Security and data protection', to: '/security' },
-        { label: 'Pilot programme', to: '/pilot' },
-        { label: 'FAQ', to: '/faq' },
-      ],
-    },
-    {
-      title: 'Solutions',
-      links: solutionsNav.map(({ label, to }) => ({ label, to })),
-    },
-    {
-      title: 'Company',
-      links: [
-        { label: 'About VisynTech', to: '/about' },
-        { label: 'Book a demo', to: '/demo' },
-      ],
-    },
-    {
-      title: 'Legal',
-      links: [
-        { label: 'Privacy', to: '/privacy' },
-        { label: 'Terms', to: '/terms' },
-        { label: 'Photo credits', to: '/credits' },
-      ],
-    },
-  ],
+  legal: ['Privacy', 'Terms', 'Photo credits'],
 });
-
-export const notFound = {
-  meta: {
-    title: 'Page not found | ClaimsFlow',
-    description: 'This page does not exist. Find ClaimsFlow product, pilot and contact pages here.',
-  },
-  title: 'This page is missing from the file.',
-  body: 'The link may be old or mistyped. These pages are a good place to pick things up.',
-  links: [
-    { label: 'Go to the home page', to: '/' },
-    { label: 'See the product', to: '/product' },
-    { label: 'Book a demo', to: '/demo' },
-  ],
-};
 
 export const cookieNotice = {
   body: 'This site would like to use analytics cookies to understand which pages are useful. They stay off unless you accept.',

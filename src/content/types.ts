@@ -5,5 +5,5 @@ export interface PageMeta {
 
 export interface Cta {
   label: string;
-  to: string;
+  href: string;
 }

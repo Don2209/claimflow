@@ -1,64 +1,46 @@
-import { Print } from '@/components/Print';
-import { Section } from '@/components/Section';
-import type { PhotoId } from '@/content/photos';
+import { Container } from '@/components/Container';
+import { ParallaxPhoto, Reveal } from '@/components/Parallax';
 import { problem } from '@/content/home';
-import { cn } from '@/lib/cn';
+import { lang } from '@/i18n/languages';
 
-const rows: {
-  photo: PhotoId;
-  tilt: number;
-  photoClass: string;
-  textClass: string;
-  sizes: string;
-}[] = [
-  {
-    photo: 'cabinets',
-    tilt: -1.5,
-    photoClass: 'lg:col-span-7',
-    textClass: 'lg:col-span-4 lg:col-start-9',
-    sizes: '(min-width: 1024px) 55vw, 100vw',
-  },
-  {
-    photo: 'sign',
-    tilt: 2,
-    photoClass: 'lg:col-span-5 lg:col-start-7 lg:order-2',
-    textClass: 'lg:col-span-5 lg:col-start-1',
-    sizes: '(min-width: 1024px) 40vw, 100vw',
-  },
-  {
-    photo: 'crash-close',
-    tilt: -1,
-    photoClass: 'lg:col-span-8',
-    textClass: 'lg:col-span-3 lg:col-start-10',
-    sizes: '(min-width: 1024px) 60vw, 100vw',
-  },
-];
-
+/** The heading and a photograph on one side, the three problems as numbered points on the other. */
 export function Problem() {
   return (
-    <Section tone="sun" title={problem.title}>
-      <ul className="space-y-16 lg:space-y-24">
-        {problem.cards.map((card, index) => {
-          const row = rows[index];
-          return (
-            <li key={card.title} className="grid items-center gap-8 lg:grid-cols-12 lg:gap-6">
-              <div className={cn('min-w-0', row.photoClass)}>
-                <Print
-                  id={row.photo}
-                  sizes={row.sizes}
-                  tilt={row.tilt}
-                  frameClassName="aspect-[3/2]"
-                  note={card.note}
-                />
+    <section aria-labelledby="problem-title" className="py-section">
+      <Container className="grid gap-12 lg:grid-cols-12 lg:gap-6">
+        <div className="lg:col-span-5">
+          <Reveal>
+            {lang === 'en' && <p className="eyebrow mb-5">The problem</p>}
+            <h2 id="problem-title" className="text-display-lg">
+              {problem.title}
+            </h2>
+          </Reveal>
+          <ParallaxPhoto
+            id="sign"
+            sizes="(min-width: 1024px) 36vw, 100vw"
+            strength={14}
+            className="mt-10 aspect-[4/3] w-full rounded-3xl"
+          />
+        </div>
+        <ol className="self-end border-t border-line lg:col-span-6 lg:col-start-7">
+          {problem.cards.map((card, index) => (
+            <Reveal
+              as="li"
+              order={index}
+              key={card.title}
+              className="grid grid-cols-[3rem_minmax(0,1fr)] border-b border-line py-8 sm:grid-cols-[4.5rem_minmax(0,1fr)]"
+            >
+              <span className="tabular pt-1.5 text-caption">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <div>
+                <h3 className="text-display-sm">{card.title}</h3>
+                <p className="mt-3 max-w-prose">{card.body}</p>
               </div>
-              <div className={row.textClass}>
-                <h3 className="text-display-md">{card.title}</h3>
-                <p className="mt-4 text-lead text-muted">{card.body}</p>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </Section>
+            </Reveal>
+          ))}
+        </ol>
+      </Container>
+    </section>
   );
 }

@@ -61,7 +61,6 @@ export default {
   classes: {
     title: 'Uhlobo ngalunye lokulahlekelwa lulamaphepha alo',
     lead: 'Misani amaphepha eliwaswelayo ohlotsheni ngalunye. Lokhu yisiqalo nje, lina eliqunta okudingekayo.',
-    link: { label: 'Bona izinhlu ezinhlanu zokuqala' },
     groups: [
       {
         title: 'Izimota',
@@ -180,7 +179,6 @@ export default {
       },
       { title: 'Kuvikelwe ngekhodi', body: 'Nxa kuthunyelwa lanxa kugcinwa.' },
     ],
-    link: 'Bala ngokuphepha lokuvikelwa kwedatha',
   },
   whoFor: {
     title: 'Ngekabani',
@@ -194,7 +192,6 @@ export default {
           'Ideshibhodi etshengisa izimangalo ezilindileyo lesikhathi esingakanani',
           'Isebenza kanye lohlelo lwenu lwezimangalo',
         ],
-        link: { label: 'Bona ukuthi isebenza njani ezinkampanini' },
       },
       {
         label: 'Abathengisi',
@@ -205,7 +202,6 @@ export default {
           'Bona uhlu lumakwa njengoba amaphepha efika',
           'Izithombe zefoni ziyamukelwa',
         ],
-        link: { label: 'Bona ukuthi isebenza njani kubathengisi' },
       },
       {
         label: 'Abahloli bokulahlekelwa',
@@ -216,7 +212,6 @@ export default {
           'Amakhotheshini aqathaniswa lombiko womhloli',
           'Isifinyezo esifananayo efayilini ngalinye',
         ],
-        link: { label: 'Bona ukuthi isebenza njani kubahloli' },
       },
       {
         label: 'Ama-TPA lezikhwama zezokwelapha',
@@ -227,7 +222,6 @@ export default {
           'Amanani ahlukaniswe ngemali',
           'Izifinyezo ezicacileyo zabantu abahlolayo',
         ],
-        link: { label: 'Khuluma lathi ngesikhwama senu' },
       },
     ],
   },
@@ -246,30 +240,14 @@ export default {
   },
   statusNote: 'Isathuthukiswa. Izindawo zokuqala zokuhlola zivuliwe.',
   ui: {
-    solutions: 'Izixazululo',
     skip: 'Yeqa uye kokuqukethweyo',
     optional: '(nxa uthanda)',
     language: 'Ulimi',
-    englishOnly: 'Leli khasi lisesiNgisini okwakhathesi.',
     themeToggle: 'Ntshintsha phakathi kokukhanya lobumnyama',
     emailTitle: 'I-imeyili yenu kufanele ivuleke khathesi',
     emailBody: 'Imininingwane yenu isemlayezweni. Cindezela thumela ukuqeda, kumbe usibhalele ku-',
   },
-  solutionsNav: [
-    {
-      label: 'Izinkampani ze-inshuwarensi',
-      blurb: 'Izimota, umngcwabo lempilo, ezokwelapha, impahla, ezolimo',
-    },
-    { label: 'Abathengisi', blurb: 'Thumela ulandelele amaphepha amakhasimende' },
-    { label: 'Abahloli bokulahlekelwa', blurb: 'Buthelela uhlole amaphepha' },
-  ],
-  mainNav: [
-    { label: 'Umkhiqizo' },
-    { label: 'Ukuphepha' },
-    { label: 'Uhlelo lokuhlola' },
-    { label: 'Imibuzo' },
-    { label: 'Ngathi' },
-  ],
+  mainNav: [{ label: 'Umkhiqizo' }, { label: 'Ukuphepha' }, { label: 'Uhlelo lokuhlola' }],
   footer: {
     blurb:
       'Amaphepha ezimangalo ze-inshuwarensi ngosizo lwe-AI. Ilungisa ifayili. Abantu benu yibo abaquntayo.',
@@ -277,35 +255,7 @@ export default {
       'I-ClaimsFlow isathuthukiswa njalo kayikaqalisi ukuhlolwa. Idatha eyisibonelo ivela kuyo yonke le sayithi, njalo wonke amabizo, inombolo lamaphepha kungokuqanjiweyo. Izithombe ziyizibonelo njalo kazitshengisi amakhasimende e-ClaimsFlow kumbe izimangalo zawo.',
     company: 'I-ClaimsFlow ngumkhiqizo we-VisynTech (Visyn Technologies).',
     madeIn: 'Yenziwe eHarare',
-    columns: [
-      {
-        title: 'Umkhiqizo',
-        links: [
-          { label: 'Ukubuka konke' },
-          { label: 'Ukuphepha lokuvikelwa kwedatha' },
-          { label: 'Uhlelo lokuhlola' },
-          { label: 'Imibuzo' },
-        ],
-      },
-      {
-        title: 'Izixazululo',
-        links: [
-          { label: 'Izinkampani ze-inshuwarensi' },
-          { label: 'Abathengisi' },
-          { label: 'Abahloli bokulahlekelwa' },
-        ],
-      },
-      { title: 'Inkampani', links: [{ label: 'Nge-VisynTech' }, { label: 'Bhukha idemo' }] },
-      {
-        title: 'Ezomthetho',
-        links: [{ label: 'Imfihlo' }, { label: 'Imibandela' }, { label: 'Abathwebuli bezithombe' }],
-      },
-    ],
-  },
-  demoMeta: {
-    title: 'Bhukha idemo yemizuzu engu-20 | ClaimsFlow',
-    description:
-      'Bhukha idemo ye-ClaimsFlow yemizuzu engu-20. Bona ukuthi iyabala, ihlele njalo ihlole njani amaphepha ezimangalo, ubuze loba yini.',
+    legal: ['Imfihlo', 'Imibandela', 'Abathwebuli bezithombe'],
   },
   demoPage: {
     title: 'Bhukha idemo yemizuzu engu-20',

@@ -16,21 +16,8 @@ export const lang: string = import.meta.env.VITE_LANG || 'en';
 /** Where the site sits on its host: empty at a domain's root, '/claimflow' on GitHub Pages. */
 export const siteBase: string = (import.meta.env.VITE_SITE_BASE || '').replace(/\/$/, '');
 
-/** The folder this language lives under: empty for English, '/sn' for Shona. */
-export const langPrefix = lang === 'en' ? '' : `/${lang}`;
-
-/** The router's base: the site's place on the host, then the language folder. */
-export const basePath = `${siteBase}${langPrefix}`;
-
 /** Unreviewed translations stay out of search results until a native speaker has checked them. */
 export const isDraftLanguage = !languages.find((language) => language.code === lang)?.reviewed;
 
-/** Pages translated in full. Every other page shows English, with a notice saying so. */
-export const translatedRoutes = ['/', '/demo'];
-
-/** Static hosts serve pages with a trailing slash, so /demo/ and /demo are the same page. */
-export const isTranslated = (path: string) =>
-  translatedRoutes.includes(path.length > 1 ? path.replace(/\/$/, '') : path);
-
-export const pathInLanguage = (code: string, path: string) =>
-  code === 'en' ? path : path === '/' ? `/${code}/` : `/${code}${path}`;
+/** The address of the page in another language. */
+export const addressIn = (code: string) => `${siteBase}/${code === 'en' ? '' : `${code}/`}`;

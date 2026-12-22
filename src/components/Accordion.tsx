@@ -33,7 +33,7 @@ export function Accordion({
                 aria-expanded={expanded}
                 aria-controls={panelId}
                 onClick={() => setOpen(expanded ? null : index)}
-                className="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-left text-lead font-medium hover:text-ok"
+                className="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-left text-lead font-medium hover:underline"
               >
                 {item.question}
                 <ChevronDown

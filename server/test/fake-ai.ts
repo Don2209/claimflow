@@ -20,7 +20,7 @@ export function startFakeAi(port: number) {
         }
         const instruction = String(body.systemInstruction?.parts?.[0]?.text ?? body.systemInstruction ?? '');
         const parts = body.contents[0].parts;
-        const answer = instruction.includes('review an insurance claim file') ? review() : reading({ messages: [{ content: parts }] });
+        const answer = isReviewPrompt(instruction) ? review() : reading({ messages: [{ content: parts }] });
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ candidates: [{ finishReason: 'STOP', content: { role: 'model', parts: [{ text: JSON.stringify(answer) }] } }] }));
         return;
@@ -30,8 +30,9 @@ export function startFakeAi(port: number) {
         res.end(JSON.stringify({ id: 'msg_0', type: 'message', role: 'assistant', model: body.model, content: [{ type: 'text', text: 'OK' }], stop_reason: 'end_turn', stop_sequence: null, usage: { input_tokens: 1, output_tokens: 1 } }));
         return;
       }
-      const isReview = String(body.system).includes('review an insurance claim file');
-      const text = JSON.stringify(isReview ? review() : reading(body));
+      const isReview = isReviewPrompt(String(body.system));
+      const isSorting = /^You sort email/.test(String(body.system));
+      const text = JSON.stringify(isSorting ? { kind: 'correspondence', file_reference: '', confidence: 'low', reason: 'It could be either.' } : isReview ? review() : reading(body));
       const message = { id: 'msg_1', type: 'message', role: 'assistant', model: body.model, content: [] as unknown[], stop_reason: null, stop_sequence: null, usage: { input_tokens: 10, output_tokens: 1 } };
       const events: [string, object][] = [
         ['message_start', { type: 'message_start', message }],
@@ -50,11 +51,23 @@ export function startFakeAi(port: number) {
   return { requests, limitNextRequests: (count: number) => (limitNext = count), close: () => server.close() };
 }
 
+const isReviewPrompt = (text: string) => /^You review an? .+ for an? /.test(text);
+
 const field = (key: string, label: string, value: string) => ({ key, label, value, page: 1, quote: value, confidence: 'high' });
 
 function reading(body: any) {
   const prompt: string = body.messages[0].content.at(-1).text;
   const isQuote = prompt.includes('quote');
+  // Borrower's papers, for the industries test: an old payslip, and an expired ID with a different number.
+  if (prompt.includes('payslip') || prompt.includes('national id')) {
+    const payslip = prompt.includes('payslip');
+    return {
+      doc_type: payslip ? 'payslip' : 'id_document', confidence: 'high', language: 'English', handwritten: false, description: 'A document.', issues: [], line_items: [],
+      fields: payslip
+        ? [field('id_number', 'ID number', '00-000000-X-00'), field('document_date', 'Pay date', '2020-01-31'), field('loan_amount', 'Loan amount', 'USD 5,000.00')]
+        : [field('id_number', 'ID number', '00-000000-X-99'), field('expiry_date', 'Expires', '2021-05-01')],
+    };
+  }
   if (prompt.includes('licence') || prompt.includes('registration')) {
     const licence = prompt.includes('licence');
     return {

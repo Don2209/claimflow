@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
 import { useOutletContext } from 'react-router-dom';
-import { api } from '../api';
+import { api, can } from '../api';
 import type { ShellContext } from '../Shell';
 import { Button, inputClass, Loading, Notice, PageTitle, Sheet, useLoad } from '../ui';
 
@@ -15,7 +15,7 @@ export function Checklists() {
   const [problem, setProblem] = useState('');
   if (error) return <Notice tone="danger">{error}</Notice>;
   if (!data) return <Loading />;
-  const canEdit = user.role === 'manager';
+  const canEdit = can(user, 'checklists.manage');
 
   async function add(event: FormEvent) {
     event.preventDefault();
@@ -33,10 +33,10 @@ export function Checklists() {
   return (
     <>
       <PageTitle title="Checklists" />
-      <p className="mb-4 max-w-prose text-small text-muted">{canEdit ? 'Your rules for each class of business. A change applies to every open file straight away.' : 'Your rules for each class of business. A manager can change them.'}</p>
+      <p className="mb-4 max-w-prose text-small text-muted">{canEdit ? 'Your rules for each kind of file. A change applies to every open file straight away.' : 'Your rules for each kind of file. A manager can change them.'}</p>
       {canEdit && (
         <form onSubmit={add} className="mb-4 flex max-w-md gap-2">
-          <input aria-label="New class of business" className={inputClass} placeholder="New class of business" value={name} onChange={(e) => setName(e.target.value)} />
+          <input aria-label="Name of the new checklist" className={inputClass} placeholder="Name of the new checklist" value={name} onChange={(e) => setName(e.target.value)} />
           <Button type="submit"><Plus className="size-4" aria-hidden="true" /> Add</Button>
         </form>
       )}
@@ -75,9 +75,9 @@ function Editor({ cls, types, canEdit }: { cls: Cls; types: Record<string, strin
                 <label className="flex items-center gap-1.5 text-caption">
                   <input type="checkbox" className="size-4 accent-[rgb(var(--accent))]" checked={item.required} onChange={(e) => save(items.map((other) => (other.type === item.type ? { ...other, required: e.target.checked } : other)))} /> Required
                 </label>
-                <button type="button" aria-label={`Move ${types[item.type]} up`} disabled={!index} onClick={() => move(index, -1)} className="grid size-8 place-items-center rounded-md hover:bg-sunken disabled:opacity-30"><ArrowUp className="size-4" aria-hidden="true" /></button>
-                <button type="button" aria-label={`Move ${types[item.type]} down`} disabled={index === items.length - 1} onClick={() => move(index, 1)} className="grid size-8 place-items-center rounded-md hover:bg-sunken disabled:opacity-30"><ArrowDown className="size-4" aria-hidden="true" /></button>
-                <button type="button" aria-label={`Remove ${types[item.type]}`} onClick={() => save(items.filter((other) => other.type !== item.type))} className="grid size-8 place-items-center rounded-md hover:bg-sunken"><X className="size-4" aria-hidden="true" /></button>
+                <button type="button" aria-label={`Move ${types[item.type]} up`} disabled={!index} onClick={() => move(index, -1)} className="grid size-8 place-items-center rounded-md hover:bg-fg hover:text-canvas disabled:invisible"><ArrowUp className="size-4" aria-hidden="true" /></button>
+                <button type="button" aria-label={`Move ${types[item.type]} down`} disabled={index === items.length - 1} onClick={() => move(index, 1)} className="grid size-8 place-items-center rounded-md hover:bg-fg hover:text-canvas disabled:invisible"><ArrowDown className="size-4" aria-hidden="true" /></button>
+                <button type="button" aria-label={`Remove ${types[item.type]}`} onClick={() => save(items.filter((other) => other.type !== item.type))} className="grid size-8 place-items-center rounded-md hover:bg-fg hover:text-canvas"><X className="size-4" aria-hidden="true" /></button>
               </>
             ) : <span className="text-caption text-muted">{item.required ? 'Required' : 'Optional'}</span>}
           </li>

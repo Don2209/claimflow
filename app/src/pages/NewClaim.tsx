@@ -37,7 +37,7 @@ export function NewClaim() {
 
   return (
     <>
-      <PageTitle title="Open a claim" />
+      <PageTitle title={`Open ${meta.industry.words.aFile}`} />
       <form onSubmit={submit} className="grid max-w-4xl gap-4">
         {error && <Notice tone="danger">{error}</Notice>}
         <Sheet title="The documents">
@@ -45,9 +45,9 @@ export function NewClaim() {
           {files.length > 0 && (
             <ul className="mt-3 grid gap-1">
               {files.map((file, index) => (
-                <li key={`${file.name}${index}`} className="flex items-center justify-between gap-3 rounded-md bg-sunken/70 px-3 py-1.5 text-small">
+                <li key={`${file.name}${index}`} className="flex items-center justify-between gap-3 rounded-md border border-line px-3 py-1.5 text-small">
                   <span className="truncate">{file.name}</span>
-                  <button type="button" aria-label={`Remove ${file.name}`} onClick={() => setFiles(files.filter((_, i) => i !== index))} className="grid size-8 place-items-center rounded-md hover:bg-surface"><X className="size-4" aria-hidden="true" /></button>
+                  <button type="button" aria-label={`Remove ${file.name}`} onClick={() => setFiles(files.filter((_, i) => i !== index))} className="grid size-8 place-items-center rounded-md hover:bg-fg hover:text-canvas"><X className="size-4" aria-hidden="true" /></button>
                 </li>
               ))}
             </ul>
@@ -57,7 +57,7 @@ export function NewClaim() {
           <p className="mb-4 text-small text-muted">Leave blanks if you like. Blanks are filled from the documents, and anything you enter is checked against them.</p>
           <ClaimFields values={values} set={(key, value) => setValues({ ...values, [key]: value })} meta={meta} />
         </Sheet>
-        <div><Button type="submit" variant="main" busy={busy}>Open claim</Button></div>
+        <div><Button type="submit" variant="main" busy={busy}>{`Open ${meta.industry.words.file}`}</Button></div>
       </form>
     </>
   );

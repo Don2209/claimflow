@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
 import { useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { LogoMark } from '@/components/Logo';
+import { BrandHeader, type Brand } from '../Brand';
 import { cn } from '@/lib/cn';
-import { api, uploadFiles } from '../api';
+import { api, uploadFiles, type IndustryView } from '../api';
+import { PortalOffer, type PortalOfferView } from '../PortalOffer';
 import { Button, DropZone, Loading, Notice, useLoad } from '../ui';
 
-type View = { ref: string; testOnly: boolean; directUploads: boolean; reading: number; received: number; checklist: { label: string; required: boolean; received: boolean }[] };
+type View = { industry: IndustryView; brand: Brand; ref: string; testOnly: boolean; directUploads: boolean; reading: number; received: number; checklist: { label: string; required: boolean; received: boolean }[]; offer: PortalOfferView | null };
 
 export function Portal() {
   const { token } = useParams();
@@ -45,18 +46,18 @@ export function Portal() {
   return (
     <div className="ink min-h-dvh bg-canvas p-4 sm:p-8">
       <div className="mx-auto max-w-xl">
-        <header className="mb-5"><p className="inline-flex items-center gap-2 font-display text-[1.6rem] font-extrabold text-fg"><LogoMark /> ClaimsFlow</p></header>
+        <BrandHeader brand={data?.brand} />
         <main className="daylight bg-paper p-5 text-paper-ink shadow-window sm:p-7">
           {error && !data ? <Notice tone="danger">{error}</Notice> : !data ? <Loading /> : (
             <>
-              <h1 className="font-display text-display-sm font-extrabold">Documents for claim <span className="tabular whitespace-nowrap">{data.ref}</span></h1>
+              {data.offer && token && <PortalOffer token={token} offer={data.offer} onAnswered={() => void reload()} />}
+              <h1 className="font-display text-display-sm font-extrabold">Documents for {data.industry.words.file} <span className="tabular whitespace-nowrap">{data.ref}</span></h1>
               <p className="mb-4 mt-1 text-small text-muted">Add anything else you have. Phone photos are fine, as long as the whole page can be read.</p>
               <div className="mb-3 grid gap-2">
-                {data.testOnly && <Notice><strong>Test service: use fictional documents only.</strong> Please do not upload real personal details or real claims.</Notice>}
                 {isNew && (
                   <div className="rounded-md bg-ok-soft p-3 text-small">
                     <p className="font-semibold text-ok">We have your documents. Your reference is {data.ref}.</p>
-                    <p className="mt-1">Save this page's link to come back and add more. It is the only way back in, and it is private to this claim.</p>
+                    <p className="mt-1">Save this page's link to come back and add more. It is the only way back in, and it is private to this {data.industry.words.file}.</p>
                     <Button className="mt-2" onClick={() => void navigator.clipboard.writeText(ownLink).then(() => setCopied(true))}>{copied ? 'Link copied' : 'Copy my link'}</Button>
                   </div>
                 )}
@@ -70,7 +71,7 @@ export function Portal() {
                   <ul className="grid gap-1.5" aria-live="polite">
                     {data.checklist.map((item) => (
                       <li key={item.label} className="flex items-center gap-2.5 text-small">
-                        <span className={cn('grid size-6 shrink-0 place-items-center rounded-sm border-2', item.received ? 'border-ok bg-ok-soft text-ok' : 'border-line-strong')}>
+                        <span className={cn('grid size-6 shrink-0 place-items-center rounded-sm border-2', item.received ? 'border-fg bg-fg text-canvas' : 'border-line-strong')}>
                           {item.received && <Check className="size-4" strokeWidth={3} aria-label="Received" />}
                         </span>
                         {item.label}{!item.required && <span className="text-muted">(if you have it)</span>}
@@ -81,8 +82,8 @@ export function Portal() {
               )}
               {data.reading > 0
                 ? <p className="mt-4 text-small text-muted" role="status">Reading what you sent. Anything still needed will show here, so you can stay on this page.</p>
-                : !data.checklist.length && <p className="mt-4 text-small text-muted">The claims team will contact you if anything else is needed.</p>}
-              <p className="mt-6 border-t border-line pt-3 text-caption text-muted">This private link is only for this claim, so please do not share it. Documents go to the claims team, and AI helps sort them. A person makes every decision.</p>
+                : !data.checklist.length && <p className="mt-4 text-small text-muted">The {data.industry.words.team} will contact you if anything else is needed.</p>}
+              <p className="mt-6 border-t border-line pt-3 text-caption text-muted">This private link is only for this {data.industry.words.file}, so please do not share it. Documents go to the {data.industry.words.team}, and AI helps sort them. A person makes every decision.</p>
             </>
           )}
         </main>

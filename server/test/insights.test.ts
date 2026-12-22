@@ -66,12 +66,12 @@ test('no suggestion is made from a single quote, or when every quote has a probl
 });
 
 test('cover dates, sum insured and the timeline are worked out', () => {
-  assert.equal(buildInsights(claim, [], null).cover.state, 'inside');
-  assert.equal(buildInsights({ ...claim, policyStart: '2026-08-20' }, [], null).cover.state, 'early');
+  assert.equal(buildInsights(claim, [], null).cover?.state, 'inside');
+  assert.equal(buildInsights({ ...claim, policyStart: '2026-08-20' }, [], null).cover?.state, 'early');
   const before = buildInsights({ ...claim, policyStart: '2026-10-01' }, [], null).cover;
-  assert.equal(before.state, 'outside');
-  assert.match(before.text, /30 days before cover starts/);
-  assert.equal(buildInsights({ ...claim, policyStart: '', policyEnd: '' }, [], null).cover.state, 'unknown');
+  assert.equal(before?.state, 'outside');
+  assert.match(before?.text ?? '', /30 days before cover starts/);
+  assert.equal(buildInsights({ ...claim, policyStart: '', policyEnd: '' }, [], null).cover?.state, 'unknown');
 
   const insured = quote('a', 'A', 'USD 900', [], { sum_insured: 'USD 500' });
   const result = buildInsights(claim, [insured], { dates: [{ label: 'Quote', value: '2026-09-04', document_id: 'a' }, { label: 'Vague', value: 'early September', document_id: '' }] });

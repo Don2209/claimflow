@@ -2,8 +2,10 @@ import { readDocument, reviewClaim } from './ai.ts';
 import { later } from './background.ts';
 import { checklistFor, ruleFlags, saveFlags } from './claims.ts';
 import { config } from './config.ts';
-import { all, audit, batch, count, get, now, run, setting, type Row } from './db.ts';
+import { all, audit, batch, count, get, now, orgId, run, setting, withOrg, type Row } from './db.ts';
+import { syncClaim } from './lifecycle.ts';
 import { documentTypes } from './doctypes.ts';
+import { industryOf } from './industries.ts';
 import { deleteFile, detectFileType, readFile, saveFile, sha256 } from './files.ts';
 
 // One at a time on the free AI plan, which limits requests per minute. This counts across every copy of the app.
@@ -30,11 +32,19 @@ export async function addDocument(claim: Row, filename: string, data: Buffer, or
   const id = crypto.randomUUID();
   await saveFile(id, data);
   await batch([
-    ['INSERT INTO documents (id, claim_id, filename, mime, size, sha256, origin, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-      id, claim.id, filename.slice(0, 200), mime, data.length, sha256(data), origin, now()],
+    ['INSERT INTO documents (id, org_id, claim_id, filename, mime, size, sha256, origin, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      id, claim.org_id, claim.id, filename.slice(0, 200), mime, data.length, sha256(data), origin, now()],
     ['UPDATE claims SET updated_at = ? WHERE id = ?', now(), claim.id],
   ]);
   await audit(actor, `Added document (${origin})`, claim.ref, filename);
+  await syncClaim(claim.id);
+  // The person working the file hears about documents that come in from outside.
+  if (claim.assigned_to && origin !== 'upload') {
+    const { notify } = await import('./notify.ts');
+    await notify([claim.assigned_to], { kind: 'document', title: `New document on ${claim.ref}`, body: `${filename} arrived by ${origin}.`, claimId: claim.id });
+  }
+  const { emit } = await import('./webhooks.ts');
+  await emit('document.added', { fileId: claim.id, ref: claim.ref, documentId: id, filename: filename.slice(0, 200), origin });
   return (await get('SELECT * FROM documents WHERE id = ?', id))!;
 }
 
@@ -95,7 +105,8 @@ async function pumpOnce() {
 async function takeNextDocument(): Promise<Row | undefined> {
   return get(
     `UPDATE documents SET status = 'reading', error = '', reading_since = ?, read_attempts = read_attempts + 1
-     WHERE id = (SELECT id FROM documents WHERE status = 'queued' ORDER BY created_at LIMIT 1)
+     WHERE id = (SELECT d.id FROM documents d WHERE d.status = 'queued'
+                 ORDER BY (SELECT COUNT(*) FROM documents r WHERE r.org_id = d.org_id AND r.status = 'reading'), d.created_at LIMIT 1)
        AND (SELECT COUNT(*) FROM documents WHERE status = 'reading') < ?
      RETURNING *`,
     now(), MAX_AT_ONCE,
@@ -105,8 +116,13 @@ async function takeNextDocument(): Promise<Row | undefined> {
 async function read(doc: Row) {
   const claim = await get('SELECT * FROM claims WHERE id = ?', doc.claim_id);
   if (!claim) return;
+  // Everything after this belongs to the file's organisation: its audit entries, its settings, its requests.
+  await withOrg(claim.org_id, () => readFor(doc, claim));
+}
+
+async function readFor(doc: Row, claim: Row) {
   try {
-    const reading = await readDocument(await readFile(doc.id), doc.mime, doc.filename);
+    const reading = await readDocument(await readFile(doc.id), doc.mime, doc.filename, industryOf(claim));
     const docType = documentTypes[reading.doc_type] ? reading.doc_type : 'other';
     // Someone's correction outranks the AI, including when a document is read again.
     const stillAi = !doc.type_set_by || doc.type_set_by === 'ai';
@@ -136,7 +152,9 @@ function friendly(error: unknown): string {
 
 export async function refreshRuleChecks(claimId: string) {
   const claim = await get('SELECT * FROM claims WHERE id = ?', claimId);
-  if (claim) await saveFlags(claimId, 'rule', await ruleFlags(claim));
+  if (!claim) return;
+  await saveFlags(claimId, 'rule', await ruleFlags(claim));
+  await syncClaim(claimId);
 }
 
 /** Reviews the whole file once nothing in it is waiting to be read. */
@@ -155,6 +173,12 @@ export async function fileChanged(claimId: string) {
 }
 
 export async function reviewFile(claimId: string) {
+  const owner = await get('SELECT org_id FROM claims WHERE id = ?', claimId);
+  if (!owner) return;
+  await withOrg(owner.org_id, () => reviewInOrg(claimId));
+}
+
+async function reviewInOrg(claimId: string) {
   if (!config.aiConfigured) return;
   const done = await all("SELECT * FROM documents WHERE claim_id = ? AND status = 'done'", claimId);
   if (!done.length) return;
@@ -172,17 +196,22 @@ export async function reviewFile(claimId: string) {
   try {
     await refreshRuleChecks(claimId);
     let claim = (await get('SELECT * FROM claims WHERE id = ?', claimId))!;
-    const classes = await all('SELECT id, name FROM classes');
+    const classes = await all('SELECT id, name FROM classes WHERE org_id = ? AND industry = ?', claim.org_id, claim.industry);
+    const industry = industryOf(claim);
+    const { fields } = industry;
     const outstanding = (await checklistFor(claim)).filter((item) => item.required && !item.documentIds.length).map((item) => item.label);
     const unreadable = done.filter((doc) => JSON.parse(doc.issues_json).length).map((doc) => ({ file: doc.filename, issues: JSON.parse(doc.issues_json) }));
     const review = await reviewClaim({
       reference: claim.ref,
-      class_of_business: classes.find((c) => c.id === claim.class_id)?.name ?? null,
-      classes_available: classes.map((c) => c.name),
-      entered_by_handler: {
-        claimant: claim.claimant_name, policy_number: claim.policy_number, vehicle_registration: claim.vehicle_reg,
-        loss_date: claim.loss_date, policy_start: claim.policy_start, policy_end: claim.policy_end, notes: claim.notes,
-      },
+      type_of_file: classes.find((c) => c.id === claim.class_id)?.name ?? null,
+      types_available: classes.map((c) => c.name),
+      entered_by_handler: Object.fromEntries([
+        ...([
+          [fields.person, claim.claimant_name], [fields.reference, claim.policy_number], [fields.subject, claim.vehicle_reg],
+          [fields.event, claim.loss_date], [fields.start, claim.policy_start], [fields.end, claim.policy_end],
+        ] as const).flatMap(([field, value]) => (field ? [[field.key, value]] : [])),
+        ['notes', claim.notes],
+      ]),
       documents: done.map((doc) => ({
         document_id: doc.id, file: doc.filename, type: documentTypes[doc.doc_type] ?? doc.doc_type, fields: JSON.parse(doc.fields_json), line_items: JSON.parse(doc.line_items_json),
       })),
@@ -190,7 +219,7 @@ export async function reviewFile(claimId: string) {
       documents_with_reading_problems: unreadable,
       already_flagged_do_not_repeat: await all("SELECT title, detail FROM flags WHERE claim_id = ? AND origin = 'rule'", claimId),
       already_dismissed_by_handler_do_not_raise_again: await all("SELECT title, note FROM flags WHERE claim_id = ? AND status = 'dismissed'", claimId),
-    });
+    }, industry);
 
     const details = review.claim_details;
     const suggested = classes.find((c) => c.name === review.suggested_class)?.id ?? null;
@@ -219,6 +248,7 @@ export async function reviewFile(claimId: string) {
   } catch (error) {
     await run("UPDATE claims SET analysis_status = 'failed', analysis_error = ? WHERE id = ?", friendly(error), claimId);
   }
+  await syncClaim(claimId);
   const again = await get('SELECT review_again FROM claims WHERE id = ?', claimId);
   if (again?.review_again) await scheduleReview(claimId);
 }
@@ -246,6 +276,17 @@ export async function deleteClaim(claim: Row) {
   await batch([
     ['DELETE FROM flags WHERE claim_id = ?', claim.id],
     ['DELETE FROM documents WHERE claim_id = ?', claim.id],
+    ['DELETE FROM document_requests WHERE claim_id = ?', claim.id],
+    ['UPDATE inbound SET claim_id = NULL WHERE claim_id = ?', claim.id],
+    ['DELETE FROM outgoing WHERE claim_id = ?', claim.id],
+    ['DELETE FROM notes WHERE claim_id = ?', claim.id],
+    ['DELETE FROM tasks WHERE claim_id = ?', claim.id],
+    ['DELETE FROM decisions WHERE claim_id = ?', claim.id],
+    ['DELETE FROM notifications WHERE claim_id = ?', claim.id],
+    ['DELETE FROM offers WHERE claim_id = ?', claim.id],
+    ['DELETE FROM bills WHERE claim_id = ?', claim.id],
+    ['DELETE FROM conflict_checks WHERE claim_id = ?', claim.id],
+    ['DELETE FROM jobs WHERE claim_id = ?', claim.id],
     ['DELETE FROM claims WHERE id = ?', claim.id],
   ]);
 }
@@ -255,8 +296,8 @@ export async function applyRetention() {
   const days = Number(await setting('retention_days', '0'));
   if (!days) return;
   const cutoff = new Date(Date.now() - days * 864e5).toISOString();
-  for (const claim of await all('SELECT * FROM claims WHERE handed_over_at IS NOT NULL AND handed_over_at < ?', cutoff)) {
+  for (const claim of await all('SELECT * FROM claims WHERE org_id = ? AND handed_over_at IS NOT NULL AND handed_over_at < ?', orgId(), cutoff)) {
     await deleteClaim(claim);
-    await audit('System', 'Deleted claim under the retention period', claim.ref, `${days} days`);
+    await audit('System', `Deleted ${industryOf(claim).words.file} under the retention period`, claim.ref, `${days} days`);
   }
 }

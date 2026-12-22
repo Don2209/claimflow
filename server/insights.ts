@@ -1,4 +1,6 @@
 /** Works out what the summary page shows from what was read. No AI and no database here, so every figure can be traced and repeated. */
+import { industries, type Industry } from './industries.ts';
+
 export type Money = { currency: string; value: number };
 export type LineItem = { description: string; amount: string };
 export type QuoteRow = { work: string; prices: { document_id: string; amount: string }[] };
@@ -108,15 +110,15 @@ function coverCheck(claim: ClaimFacts) {
   return { state: into <= EARLY_CLAIM_DAYS ? 'early' : 'inside', text: `The loss on ${loss} is inside the cover dates, ${into} days after cover started.${into <= EARLY_CLAIM_DAYS ? ' That is soon after cover began.' : ''}` };
 }
 
-function buildTimeline(claim: ClaimFacts, summary: Summary) {
+function buildTimeline(claim: ClaimFacts, summary: Summary, { words, fields, cover }: Industry) {
   const events = [
-    { date: claim.policyStart, label: 'Cover starts', documentId: '' },
-    { date: claim.lossDate, label: 'Date of loss', documentId: '' },
-    { date: claim.policyEnd, label: 'Cover ends', documentId: '' },
+    { date: claim.policyStart, label: cover ? 'Cover starts' : fields.start?.label ?? '', documentId: '' },
+    { date: claim.lossDate, label: fields.event?.label ?? '', documentId: '' },
+    { date: claim.policyEnd, label: cover ? 'Cover ends' : fields.end?.label ?? '', documentId: '' },
     // A later date in a document is usually an expiry, not something that has happened.
     ...(summary?.dates ?? []).filter((item) => item.value <= new Date().toISOString().slice(0, 10)).map((item) => ({ date: item.value, label: item.label, documentId: item.document_id })),
-    { date: claim.createdAt.slice(0, 10), label: 'Claim opened in ClaimsFlow', documentId: '' },
-  ].filter((event) => ISO.test(event.date));
+    { date: claim.createdAt.slice(0, 10), label: `${words.File} opened in ClaimsFlow`, documentId: '' },
+  ].filter((event) => event.label && ISO.test(event.date));
   const byDate = new Map<string, { date: string; labels: string[]; documentId: string; isLoss: boolean }>();
   for (const event of events) {
     const row = byDate.get(event.date) ?? { date: event.date, labels: [], documentId: '', isLoss: false };
@@ -129,16 +131,16 @@ function buildTimeline(claim: ClaimFacts, summary: Summary) {
   return sorted.map((row, index) => ({ ...row, daysAfterPrevious: index ? daysBetween(sorted[index - 1].date, row.date) : null }));
 }
 
-export function buildInsights(claim: ClaimFacts, docs: DocFacts[], summary: Summary) {
+export function buildInsights(claim: ClaimFacts, docs: DocFacts[], summary: Summary, industry: Industry = industries.insurance) {
   const comparison = compareQuotes(claim, docs, summary?.quote_rows ?? []);
   const chosen = comparison.quotes.find((quote) => quote.documentId === comparison.suggestion?.documentId);
   const onlyQuote = comparison.quotes.length === 1 ? comparison.quotes[0] : null;
-  const invoice = docs.find((doc) => doc.docType === 'invoice' && fieldOf(doc, 'amount_total'));
-  const claimed = docs.map((doc) => fieldOf(doc, 'amount_claimed')).find(Boolean);
+  const invoice = industry.id === 'insurance' && docs.find((doc) => doc.docType === 'invoice' && fieldOf(doc, 'amount_total'));
+  const claimed = industry.valueKeys.flatMap((key) => docs.map((doc) => fieldOf(doc, key))).find(Boolean);
   const valueText = chosen?.totalText || onlyQuote?.totalText || (claimed ?? '') || (invoice ? fieldOf(invoice, 'amount_total') : '');
   const value = {
     text: valueText,
-    source: chosen ? 'the suggested quote' : onlyQuote?.totalText ? 'the only quote' : claimed ? 'the amount claimed' : invoice ? 'the invoice' : '',
+    source: chosen ? 'the suggested quote' : onlyQuote?.totalText ? 'the only quote' : claimed ? (industry.id === 'insurance' ? 'the amount claimed' : 'the documents') : invoice ? 'the invoice' : '',
   };
   const insuredText = docs.map((doc) => fieldOf(doc, 'sum_insured')).find(Boolean) ?? '';
   const insured = parseMoney(insuredText);
@@ -151,9 +153,11 @@ export function buildInsights(claim: ClaimFacts, docs: DocFacts[], summary: Summ
     comparison,
     value,
     sumInsured,
-    cover: coverCheck(claim),
-    timeline: buildTimeline(claim, summary),
-    daysToOpen: ISO.test(claim.lossDate) ? daysBetween(claim.lossDate, claim.createdAt) : null,
+    cover: industry.cover ? coverCheck(claim) : null,
+    // Counted on the day it is looked at, so a deadline is never out of date.
+    event: !industry.cover && industry.fields.event && ISO.test(claim.lossDate) ? { date: claim.lossDate, days: daysBetween(new Date().toISOString(), claim.lossDate) } : null,
+    timeline: buildTimeline(claim, summary, industry),
+    daysToOpen: industry.cover && ISO.test(claim.lossDate) ? daysBetween(claim.lossDate, claim.createdAt) : null,
     recheck: docs.filter((doc) => doc.status === 'failed' || doc.issues.length).map((doc) => ({ documentId: doc.id, filename: doc.filename, issues: doc.issues })),
     languages: [...new Set(docs.map((doc) => doc.language).filter(Boolean))],
     handwritten: docs.filter((doc) => doc.handwritten).length,

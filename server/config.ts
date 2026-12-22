@@ -21,7 +21,9 @@ function encryptionKey(): Buffer {
 }
 
 // Gemini when its key is set, unless AI_PROVIDER says otherwise.
-const provider = process.env.AI_PROVIDER === 'anthropic' || !process.env.GEMINI_API_KEY ? 'anthropic' : 'gemini';
+const provider: 'gemini' | 'anthropic' = process.env.AI_PROVIDER === 'anthropic' || !process.env.GEMINI_API_KEY ? 'anthropic' : 'gemini';
+const defaultModels = { gemini: 'gemini-3.6-flash', anthropic: 'claude-opus-5-5' };
+const keys = { gemini: process.env.GEMINI_API_KEY, anthropic: process.env.ANTHROPIC_API_KEY };
 
 const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
 const publicUrl = (process.env.PUBLIC_URL || (vercelUrl ? `https://${vercelUrl}` : '') || 'http://localhost:8787').replace(/\/$/, '');
@@ -40,10 +42,10 @@ export const config = {
   secureCookies: publicUrl.startsWith('https://'),
   key: encryptionKey(),
   provider,
-  model: process.env.CLAIMSFLOW_MODEL || (provider === 'gemini' ? 'gemini-3.6-flash' : 'claude-opus-5-5'),
+  model: process.env.CLAIMSFLOW_MODEL || defaultModels[provider],
   // Tried in turn when a free Gemini model is busy or hangs.
   geminiBackups: ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
-  aiConfigured: Boolean(provider === 'gemini' ? process.env.GEMINI_API_KEY : process.env.ANTHROPIC_API_KEY),
+  aiConfigured: Boolean(keys[provider]),
   // Free Gemini content can be read by Google's reviewers, so the app warns about real documents. Set GEMINI_PAID=true on a paid plan.
   freeAiPlan: provider === 'gemini' && process.env.GEMINI_PAID !== 'true',
   maxFileBytes: 25 * 1024 * 1024,

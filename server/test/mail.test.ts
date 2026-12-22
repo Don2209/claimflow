@@ -81,7 +81,13 @@ function email(from: string, subject: string, { headers = '', attach = true, id 
     '--b--', '',
   ].filter((line, index) => line || index > 4).join('\r\n'));
 }
-const settle = () => new Promise((resolve) => setTimeout(resolve, 300));
+// Replies go out after the email is saved, so wait until nothing new has arrived for a moment.
+const settle = async () => {
+  for (let seen = -1, i = 0; seen !== received.length && i < 20; i += 1) {
+    seen = received.length;
+    await new Promise((resolve) => setTimeout(resolve, 400));
+  }
+};
 const flat = (raw: string) => raw.replace(/=\r?\n/g, '');
 
 test('a sender is told their email arrived, with the reference, and only the claim contact gets the upload link', async () => {

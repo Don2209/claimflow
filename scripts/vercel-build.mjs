@@ -1,7 +1,7 @@
 // Builds one of the two Vercel projects in this repository, using Vercel's Build Output API (.vercel/output).
 // Writing the output ourselves lets one repository hold two projects with different headers and routes.
 //
-//   CLAIMSFLOW_PART=site  The marketing website (the default): static, prerendered pages.
+//   CLAIMSFLOW_PART=site  The marketing website (the default): one static, prerendered page per language.
 //   CLAIMSFLOW_PART=app   The ClaimsFlow app: its screens as static files, the API as one Node function,
 //                         and a schedule that calls /api/cron/tick. Set CLAIMSFLOW_CRON to change how often.
 //
@@ -10,6 +10,7 @@ import { execSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { oldPages } from './old-pages.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, '.vercel', 'output');
@@ -50,7 +51,9 @@ function buildSite() {
         headers: { 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'strict-origin-when-cross-origin' },
         continue: true,
       },
-      // Each page is prerendered to <path>/index.html. Serve it at /path and /path/.
+      // The site is one page. Old addresses go to the section that replaced them, in the same language.
+      ...Object.entries(oldPages).map(([page, section]) => ({ src: `^(/[a-z]{2})?/${page}/?$`, status: 308, headers: { Location: `$1/${section}` } })),
+      // Each language is prerendered to <code>/index.html. Serve it at /code and /code/.
       { handle: 'filesystem' },
       { src: '^/(.+?)/?$', dest: '/$1/index.html', check: true },
       { handle: 'error' },

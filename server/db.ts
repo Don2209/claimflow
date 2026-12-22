@@ -1,8 +1,9 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Client, InStatement, InValue } from '@libsql/client';
+import type { Client, InValue } from '@libsql/client';
 import { config } from './config.ts';
-import { startingChecklists } from './doctypes.ts';
+import { migrate } from './migrations.ts';
 
 /**
  * Turso (libSQL) when TURSO_DATABASE_URL is set, as on Vercel. Otherwise a SQLite file under DATA_DIR, for running locally and for tests.
@@ -71,6 +72,8 @@ const ADDED_COLUMNS: [string, string, string][] = [
   ['documents', 'read_attempts', 'INTEGER NOT NULL DEFAULT 0'],
   ['claims', 'analysis_started_at', 'TEXT'],
   ['claims', 'review_again', 'INTEGER NOT NULL DEFAULT 0'],
+  ['claims', 'industry', "TEXT NOT NULL DEFAULT 'insurance'"],
+  ['classes', 'industry', "TEXT NOT NULL DEFAULT 'insurance'"],
 ];
 
 let client: Client | null = null;
@@ -91,22 +94,7 @@ async function open(): Promise<Client> {
     const columns = (await client.execute(`PRAGMA table_info(${table})`)).rows;
     if (!columns.some((column) => column.name === name)) await client.execute(`ALTER TABLE ${table} ADD COLUMN ${name} ${type}`);
   }
-  // The starting checklists go in once, even when two copies of the app start together.
-  const seeded = await client.execute("INSERT INTO settings (key, value) VALUES ('seeded', '1') ON CONFLICT(key) DO NOTHING");
-  if (seeded.rowsAffected && !(await client.execute('SELECT 1 FROM classes LIMIT 1')).rows.length) {
-    const statements: InStatement[] = [];
-    for (const [name, items] of Object.entries(startingChecklists)) {
-      const id = crypto.randomUUID();
-      statements.push({ sql: 'INSERT INTO classes (id, name) VALUES (?, ?) ON CONFLICT(name) DO NOTHING', args: [id, name] });
-      items.forEach((item, position) =>
-        statements.push({
-          sql: 'INSERT INTO checklist_items (class_id, doc_type, required, position) SELECT id, ?, ?, ? FROM classes WHERE name = ? ON CONFLICT DO NOTHING',
-          args: [item.type, item.required ? 1 : 0, position, name],
-        }),
-      );
-    }
-    await client.batch(statements, 'write');
-  }
+  await migrate(client);
   return client;
 }
 
@@ -142,15 +130,43 @@ export async function batch(statements: [string, ...unknown[]][]) {
 export const count = async (sql: string, ...args: unknown[]) => Number((await get(sql, ...args))?.n ?? 0);
 export const now = () => new Date().toISOString();
 
+// ---- Which organisation the current work belongs to. ----
+// Every request and every piece of background work runs inside one organisation. AsyncLocalStorage carries it through
+// awaits and into work started with later(), so code deep down never has to be handed it.
+export const DEFAULT_ORG = 'org_default';
+type Context = { orgId: string; userId?: string };
+const context = new AsyncLocalStorage<Context>();
+
+/** The organisation the current request or job belongs to. Work outside any request falls back to the default one. */
+export const orgId = () => context.getStore()?.orgId ?? DEFAULT_ORG;
+export const actingUserId = () => context.getStore()?.userId ?? null;
+export const withOrg = <T>(org: string, work: () => T, userId?: string): T => context.run({ orgId: org, userId }, work);
+
+/** Settings belong to an organisation. Keys are stored as `o:<org>:<key>`. */
+const orgKey = (key: string, org = orgId()) => `o:${org}:${key}`;
 export async function setting(key: string, fallback = ''): Promise<string> {
-  return ((await get('SELECT value FROM settings WHERE key = ?', key))?.value as string | undefined) ?? fallback;
+  return ((await get('SELECT value FROM settings WHERE key = ?', orgKey(key)))?.value as string | undefined) ?? fallback;
 }
 export async function setSetting(key: string, value: string) {
-  await run('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', key, value);
+  await run('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value', orgKey(key), value);
 }
+export const deleteSetting = (...keys: string[]) => run(`DELETE FROM settings WHERE key IN (${keys.map(() => '?').join(',')})`, ...keys.map((key) => orgKey(key)));
+/** Claims a key once for this organisation. True for whoever got there first. */
+export async function claimSetting(key: string, value = '1'): Promise<boolean> {
+  return (await run('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING', orgKey(key), value)).changes > 0;
+}
+/** Settings for the whole platform, outside any organisation. */
+export async function platformSetting(key: string, fallback = ''): Promise<string> {
+  return ((await get('SELECT value FROM settings WHERE key = ?', key))?.value as string | undefined) ?? fallback;
+}
+export const setPlatformSetting = (key: string, value: string) =>
+  run('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value', key, value);
 
-export async function audit(actor: string, action: string, claimRef: string | null = null, detail = '') {
-  await run('INSERT INTO audit (at, actor, action, claim_ref, detail) VALUES (?, ?, ?, ?, ?)', now(), actor, action, claimRef, detail);
+export async function audit(actor: string, action: string, claimRef: string | null = null, detail = '', entity = '') {
+  await run(
+    'INSERT INTO audit (at, actor, action, claim_ref, detail, org_id, actor_id, entity) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+    now(), actor, action, claimRef, detail, orgId(), actingUserId(), entity || (claimRef ? 'file' : ''),
+  );
 }
 
 /** True for whoever takes the lock first, until it is released or runs out. Works across every copy of the app. */

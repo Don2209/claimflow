@@ -18,7 +18,7 @@ export function Dashboard() {
       <PageTitle title="Where files are stuck" />
       <dl className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {figures.map(([label, value]) => (
-          <div key={label} className="bg-paper p-4 text-paper-ink shadow-paper">
+          <div key={label} className="bg-paper p-4 text-paper-ink shadow-outline">
             <dd className="tabular font-display text-[2.6rem] font-extrabold leading-none">{value}</dd>
             <dt className="mt-1 text-small text-muted">{label}</dt>
           </div>
@@ -49,7 +49,7 @@ export function Dashboard() {
                 return (
                   <li key={row.source}>
                     <p className="flex justify-between gap-3 text-small"><span className="truncate font-semibold">{row.source}</span><span className="tabular shrink-0 text-muted">{row.incomplete} of {row.total}</span></p>
-                    <div className="mt-1 h-2 bg-sunken" aria-hidden="true"><div className="h-full bg-danger" style={{ width: `${Math.round(share * 100)}%` }} /></div>
+                    <div className="mt-1 h-2.5 border border-fg" aria-hidden="true"><div className="h-full bg-danger" style={{ width: `${Math.round(share * 100)}%` }} /></div>
                   </li>
                 );
               })}

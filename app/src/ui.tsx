@@ -9,10 +9,10 @@ export function Button({ variant = 'quiet', busy, className, children, ...props 
       {...props}
       disabled={props.disabled || busy}
       className={cn(
-        'inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-3.5 py-2 text-small font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-55',
-        variant === 'main' && 'bg-primary text-on-primary hover:bg-primary-hover',
-        variant === 'quiet' && 'border border-line-strong/50 bg-surface text-fg hover:bg-sunken',
-        variant === 'danger' && 'border border-danger/50 bg-surface text-danger hover:bg-danger-soft',
+        'inline-flex min-h-10 items-center justify-center gap-2 rounded-full px-4 py-2 text-small font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:border disabled:border-dashed disabled:border-fg disabled:bg-canvas disabled:text-fg',
+        variant === 'main' && 'bg-primary text-on-primary border border-primary hover:bg-on-primary hover:text-primary',
+        variant === 'quiet' && 'border border-fg/25 bg-transparent text-fg hover:border-fg hover:bg-fg hover:text-canvas',
+        variant === 'danger' && 'border border-danger bg-surface text-danger hover:bg-fg hover:text-canvas',
         className,
       )}
     >
@@ -23,7 +23,7 @@ export function Button({ variant = 'quiet', busy, className, children, ...props 
 }
 
 export const inputClass =
-  'block min-h-10 w-full rounded-md border border-line-strong/60 bg-surface px-3 py-2 text-small text-fg placeholder:text-muted/70 focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-accent';
+  'block min-h-10 w-full rounded-md border border-line bg-surface transition-colors hover:border-fg/40 px-3 py-2 text-small text-fg placeholder:text-muted focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-accent';
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -54,18 +54,18 @@ export function Notice({ tone = 'warn', children }: { tone?: 'warn' | 'danger' |
 
 const stageStyles: Record<string, string> = {
   new: 'border-line-strong text-muted',
-  reading: 'border-accent text-accent',
-  needs_person: 'border-danger text-danger',
-  missing: 'border-warn text-warn',
-  flagged: 'border-danger text-danger',
-  ready: 'border-ok text-ok',
+  reading: 'border-dotted border-fg text-fg',
+  needs_person: 'border-fg bg-fg text-canvas',
+  missing: 'border-dashed border-fg text-fg',
+  flagged: 'border-fg bg-fg text-canvas',
+  ready: 'border-fg text-fg',
   handed_over: 'border-line-strong text-muted',
 };
 
 /** The rubber stamp on the front of a file. It is the one thing a handler reads from across the room. */
 export function StageStamp({ stage, label, large }: { stage: string; label: string; large?: boolean }) {
   return (
-    <span className={cn('inline-block whitespace-nowrap border-2 bg-surface/70 px-2 py-0.5 font-display font-extrabold uppercase leading-tight tracking-wide', large ? '-rotate-2 text-[1.35rem]' : 'text-[0.95rem]', stageStyles[stage])}>
+    <span className={cn('inline-block whitespace-nowrap rounded-full border px-3 py-0.5 font-bold uppercase leading-tight tracking-[0.06em]', large ? 'px-4 py-1 text-[0.9rem]' : 'text-[0.72rem]', stageStyles[stage])}>
       {label}
     </span>
   );
@@ -74,7 +74,7 @@ export function StageStamp({ stage, label, large }: { stage: string; label: stri
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <h1 className="font-display text-display-sm font-extrabold sm:text-[2.75rem]">{title}</h1>
+      <h1 className="font-display text-display-md font-bold tracking-tight">{title}</h1>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
   );
@@ -82,10 +82,10 @@ export function PageTitle({ title, children }: { title: string; children?: React
 
 export function Sheet({ title, aside, children, className }: { title?: string; aside?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cn('rounded-sm bg-paper p-4 text-paper-ink shadow-paper sm:p-5', className)}>
+    <section className={cn('rounded-sm bg-paper p-4 text-paper-ink shadow-outline sm:p-5', className)}>
       {title && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-[1.4rem] font-extrabold leading-tight">{title}</h2>
+          <h2 className="font-display text-[1.2rem] font-bold leading-tight tracking-tight">{title}</h2>
           {aside}
         </div>
       )}
@@ -135,7 +135,7 @@ export function DropZone({ onFiles, busy, disabled, progress, label, capture }: 
         setOver(false);
         if (!busy && !disabled) onFiles([...event.dataTransfer.files]);
       }}
-      className={cn('rounded-md border-2 border-dashed p-5 text-center transition-colors', over ? 'border-accent bg-sunken' : 'border-line-strong/50')}
+      className={cn('rounded-md border-2 border-dashed p-5 text-center transition-colors', over ? 'border-solid border-accent' : 'border-line-strong')}
     >
       <input
         ref={input}
@@ -152,7 +152,7 @@ export function DropZone({ onFiles, busy, disabled, progress, label, capture }: 
       {busy ? (
         <div role="status">
           <p className="text-small font-semibold">Uploading{progress !== undefined ? ` ${Math.round(progress * 100)}%` : ''}</p>
-          <div className="mx-auto mt-2 h-1.5 max-w-60 overflow-hidden rounded-full bg-sunken">
+          <div className="mx-auto mt-2 h-1.5 max-w-60 overflow-hidden rounded-full border border-fg">
             <div className="h-full bg-accent transition-all" style={{ width: `${Math.round((progress ?? 0) * 100)}%` }} />
           </div>
         </div>

@@ -31,7 +31,7 @@ export function QuoteCompare({ insights, docLink }: { insights: Insights; docLin
             <tr>
               <th scope="col" className="sr-only">Work</th>
               {quotes.map((quote) => (
-                <th key={quote.documentId} scope="col" className={cn('border-b-2 border-paper-ink/70 px-2 pb-1.5 text-left align-bottom font-semibold', quote === picked && 'bg-sunken/60')}>
+                <th key={quote.documentId} scope="col" className={cn('border-b-2 border-paper-ink px-2 pb-1.5 text-left align-bottom font-semibold', quote === picked && 'border-x-2 border-fg')}>
                   {quote === picked && <span className="pen block text-[1.5rem] font-normal leading-none text-danger">start here</span>}
                   {docLink(quote.documentId, quote.supplier)}
                   {quote.number && <span className="block text-caption font-normal text-muted">{quote.number}{quote.date ? `, ${quote.date}` : ''}</span>}
@@ -45,20 +45,20 @@ export function QuoteCompare({ insights, docLink }: { insights: Insights; docLin
                 <th scope="row" className="py-1 pr-2 text-left font-normal">{row.work}</th>
                 {quotes.map((quote) => {
                   const price = row.prices.find((item) => item.document_id === quote.documentId);
-                  return <td key={quote.documentId} className={cn('tabular px-2 py-1', quote === picked && 'bg-sunken/60', !price && 'text-muted')}>{price?.amount ?? 'Not priced'}</td>;
+                  return <td key={quote.documentId} className={cn('tabular px-2 py-1', quote === picked && 'border-x-2 border-fg', !price && 'text-muted')}>{price?.amount ?? 'Not priced'}</td>;
                 })}
               </tr>
             ))}
             <tr>
               <th scope="row" className="py-1.5 pr-2 text-left font-bold">Total on the quote</th>
-              {quotes.map((quote) => <td key={quote.documentId} className={cn('tabular px-2 py-1.5 font-bold', quote === picked && 'bg-sunken/60')}>{quote.totalText || 'Not found'}</td>)}
+              {quotes.map((quote) => <td key={quote.documentId} className={cn('tabular px-2 py-1.5 font-bold', quote === picked && 'border-x-2 border-fg')}>{quote.totalText || 'Not found'}</td>)}
             </tr>
             <tr>
               <th scope="row" className="py-1 pr-2 text-left align-top font-normal text-muted">To check</th>
               {quotes.map((quote) => {
                 const list = problems(quote);
                 return (
-                  <td key={quote.documentId} className={cn('px-2 py-1 align-top text-caption', quote === picked && 'bg-sunken/60')}>
+                  <td key={quote.documentId} className={cn('px-2 py-1 align-top text-caption', quote === picked && 'border-x-2 border-fg')}>
                     {list.length ? <ul className="grid gap-0.5 text-danger">{list.map((item) => <li key={item}>{item}</li>)}</ul> : <span className="text-muted">Nothing found</span>}
                   </td>
                 );

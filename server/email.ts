@@ -1,69 +1,18 @@
 import { resolveMx } from 'node:dns/promises';
 import { ImapFlow } from 'imapflow';
-import { simpleParser, type ParsedMail } from 'mailparser';
+import { type ParsedMail } from 'mailparser';
 import nodemailer, { type SendMailOptions } from 'nodemailer';
 import { recentAttempts, noteAttempt } from './auth.ts';
-import { createClaim, portalLink } from './claims.ts';
+import { portalLink } from './claims.ts';
 import { config } from './config.ts';
-import { all, audit, get, now, releaseLock, run, setSetting, setting, takeLock, type Row } from './db.ts';
+import { audit, deleteSetting, get, now, orgId, releaseLock, run, setSetting, setting, takeLock, type Row } from './db.ts';
 import { later } from './background.ts';
 import { decryptText, encryptText } from './files.ts';
-import { addDocument, FileRejected, startReading } from './pipeline.ts';
+import { industryOf } from './industries.ts';
 
-const compact = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-const MIN_INLINE_BYTES = 30 * 1024; // Smaller inline images are logos and signatures.
+import { ingestEmail } from './intake.ts';
 
-/** A reference, policy number or registration is a strong match. A name only counts when one open claim has it. */
-export async function matchClaim(text: string): Promise<Row | undefined> {
-  const haystack = compact(text);
-  const open = await all('SELECT * FROM claims WHERE handed_over_at IS NULL ORDER BY created_at DESC');
-  for (const key of ['ref', 'policy_number', 'vehicle_reg']) {
-    const hit = open.find((claim) => claim[key] && compact(claim[key]).length >= 4 && haystack.includes(compact(claim[key])));
-    if (hit) return hit;
-  }
-  const byName = open.filter((claim) => claim.claimant_name && compact(claim.claimant_name).length >= 6 && haystack.includes(compact(claim.claimant_name)));
-  return byName.length === 1 ? byName[0] : undefined;
-}
-
-export async function ingestEmail(raw: Buffer): Promise<{ claimRef: string; added: number; skipped: string[] } | null> {
-  const mail = await simpleParser(raw);
-  const messageId = mail.messageId || `no-id:${mail.date?.toISOString()}:${mail.subject}`;
-  if (await get('SELECT 1 AS x FROM emails_seen WHERE message_id = ?', messageId)) return null;
-
-  const sender = mail.from?.value[0]?.address ?? '';
-  const usable = mail.attachments.filter((item) => !(item.contentDisposition === 'inline' && item.size < MIN_INLINE_BYTES));
-  const matched = await matchClaim(`${mail.subject ?? ''}\n${mail.text ?? ''}`);
-  // Newsletters and chatter should not become claims.
-  if (!matched && !usable.length) {
-    await audit('Claims inbox', 'Ignored email with no attachments and no matching claim', null, `From ${sender}: "${mail.subject ?? ''}"`);
-    await run('INSERT INTO emails_seen (message_id, claim_ref, at) VALUES (?, ?, ?)', messageId, null, now());
-    return null;
-  }
-  const isNew = !matched;
-  const claim =
-    matched ??
-    await createClaim({ contact_email: sender, source: sender.split('@')[1] ?? '', notes: `From email: ${mail.subject ?? '(no subject)'}` }, 'Claims inbox');
-
-  let added = 0;
-  const addedNames: string[] = [];
-  const skipped: string[] = [];
-  for (const attachment of usable) {
-    const name = attachment.filename || 'attachment';
-    try {
-      await addDocument(claim, name, attachment.content, 'email', 'Claims inbox');
-      added += 1;
-      addedNames.push(name);
-    } catch (error) {
-      if (!(error instanceof FileRejected)) throw error;
-      skipped.push(error.message);
-    }
-  }
-  await audit('Claims inbox', 'Received email', claim.ref, `From ${sender}: "${mail.subject ?? ''}". ${added} added, ${skipped.length} skipped. ${skipped.join(' ')}`);
-  await run('INSERT INTO emails_seen (message_id, claim_ref, at) VALUES (?, ?, ?)', messageId, claim.ref, now());
-  if (added) startReading();
-  later(acknowledge(mail, claim, { isNew, addedNames, skipped }));
-  return { claimRef: claim.ref, added, skipped };
-}
+export { ingestEmail };
 
 // ---- The automatic reply that tells a sender their email arrived. ----
 const ACKS_PER_SENDER_PER_HOUR = 5;
@@ -77,7 +26,7 @@ export function whyNotAcknowledge(mail: ParsedMail, inboxUser: string): string {
   const sender = (mail.from?.value[0]?.address ?? '').toLowerCase();
   const header = (name: string) => String(mail.headers.get(name) ?? '').toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sender)) return 'no usable sender address';
-  if (sender === inboxUser.toLowerCase()) return 'sent from the claims inbox itself';
+  if (sender === inboxUser.toLowerCase()) return 'sent from this inbox itself';
   if (NO_REPLY_SENDER.test(sender)) return 'sent from an address that takes no replies';
   if (header('auto-submitted') && header('auto-submitted') !== 'no') return 'an automatic message';
   if (/bulk|list|junk|auto_reply/.test(header('precedence'))) return 'a bulk or list message';
@@ -87,7 +36,7 @@ export function whyNotAcknowledge(mail: ParsedMail, inboxUser: string): string {
   return '';
 }
 
-async function acknowledge(mail: ParsedMail, claim: Row, result: { isNew: boolean; addedNames: string[]; skipped: string[] }) {
+export async function acknowledge(mail: ParsedMail, claim: Row, result: { isNew: boolean; addedNames: string[]; skipped: string[] }) {
   if (!(await acknowledgementsOn())) return;
   const saved = await stored();
   const reason = whyNotAcknowledge(mail, saved?.user ?? config.smtp?.from ?? '');
@@ -100,21 +49,22 @@ async function acknowledge(mail: ParsedMail, claim: Row, result: { isNew: boolea
   // The private upload link only goes to the claim's own contact, never to anyone who happens to mention the claim.
   const isContact = result.isNew || (claim.contact_email && String(claim.contact_email).toLowerCase() === sender);
   const subject = mail.subject?.trim() || 'Your email';
+  const { words } = industryOf(claim);
   const lines = [
     'Hello,',
     '',
-    `Thank you. We have received your email, and it is now on claim ${claim.ref}.`,
+    `Thank you. We have received your email, and it is now on ${words.file} ${claim.ref}.`,
     '',
     ...(result.addedNames.length ? ['Documents received:', ...result.addedNames.map((name) => `- ${name}`), ''] : []),
     ...(result.skipped.length ? ['Not accepted:', ...result.skipped.map((problem) => `- ${problem}`), ''] : []),
-    `Please quote ${claim.ref} in anything else you send about this claim.`,
+    `Please quote ${claim.ref} in anything else you send about this ${words.file}.`,
     ...(isContact ? ['', 'You can also add documents here:', portalLink(claim)] : []),
     '',
-    'This is an automatic reply. The claims team will be in touch if anything else is needed.',
+    `This is an automatic reply. The ${words.team} will be in touch if anything else is needed.`,
   ];
   const references = [mail.references ?? []].flat().concat(mail.messageId ? [mail.messageId] : []);
   try {
-    await sendFromClaims({
+    await sendForClaim(claim, {
       to: sender,
       subject: `${/^re:/i.test(subject) ? subject : `Re: ${subject}`}${subject.includes(claim.ref) ? '' : ` [${claim.ref}]`}`,
       text: lines.join('\n'),
@@ -122,10 +72,10 @@ async function acknowledge(mail: ParsedMail, claim: Row, result: { isNew: boolea
       references: references.length ? references : undefined,
       headers: { 'Auto-Submitted': 'auto-replied', 'X-Auto-Response-Suppress': 'All' },
     });
-    await audit('Claims inbox', 'Sent acknowledgement', claim.ref, `To ${sender}`);
+    await audit('Email inbox', 'Sent acknowledgement', claim.ref, `To ${sender}`);
   } catch (error) {
     console.error('Acknowledgement not sent:', error);
-    await audit('Claims inbox', 'Could not send acknowledgement', claim.ref, `To ${sender}: ${(error as Error).message?.slice(0, 160) ?? ''}`);
+    await audit('Email inbox', 'Could not send acknowledgement', claim.ref, `To ${sender}: ${(error as Error).message?.slice(0, 160) ?? ''}`);
   }
 }
 
@@ -133,18 +83,17 @@ async function acknowledge(mail: ParsedMail, claim: Row, result: { isNew: boolea
  * Sends as the claims team: through SMTP_* when set, otherwise through the claims inbox's own mail server, signing in
  * with the same address and password. Most hosts accept that on port 465, or 587 with STARTTLS.
  */
-async function sendFromClaims(message: Omit<SendMailOptions, 'from'>) {
+export async function sendFromClaims(message: Omit<SendMailOptions, 'from'>): Promise<string> {
   if (config.smtp) {
     const smtp = config.smtp;
     const transport = nodemailer.createTransport({
       host: smtp.host, port: smtp.port, secure: smtp.secure,
       auth: smtp.user ? { user: smtp.user, pass: smtp.pass } : undefined,
     });
-    await transport.sendMail({ from: smtp.from, ...message });
-    return;
+    return (await transport.sendMail({ from: smtp.from, ...message })).messageId;
   }
   const saved = await stored();
-  if (!saved) throw new Error('Email sending is not set up, and no claims inbox is connected.');
+  if (!saved) throw new Error('Email sending is not set up, and no inbox is connected.');
   const pass = decryptText(saved.passwordEncrypted);
   let lastError: unknown;
   for (const [port, secure] of [[465, true], [587, false]] as const) {
@@ -153,8 +102,7 @@ async function sendFromClaims(message: Omit<SendMailOptions, 'from'>) {
       connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 30_000,
     });
     try {
-      await transport.sendMail({ from: saved.user, ...message });
-      return;
+      return (await transport.sendMail({ from: saved.user, ...message })).messageId;
     } catch (error) {
       lastError = error;
       // The server answered and refused the password, so another port will not help.
@@ -172,7 +120,7 @@ const MAX_PER_CHECK = 20;
 const MAX_MESSAGE_BYTES = 60 * 1024 * 1024;
 // A check longer than this was cut off, so another may start.
 const CHECK_LOCK_MS = 4 * 60_000;
-const INBOX_LOCK = 'inbox-check';
+const inboxLock = () => `inbox-check:${orgId()}`;
 
 // Kept in the database, because the next request may reach a different copy of the app.
 type Status = { lastCheck: string | null; lastError: string | null; lastAdded: number };
@@ -267,7 +215,7 @@ async function checkInbox(): Promise<number> {
         // The search only works by day, so mail from earlier on the connection day is left alone here.
         if (facts.internalDate && new Date(facts.internalDate) < connectedAt) continue;
         if ((facts.size ?? 0) > MAX_MESSAGE_BYTES) {
-          await audit('Claims inbox', 'Skipped an email larger than 60 MB');
+          await audit('Email inbox', 'Skipped an email larger than 60 MB');
         } else {
           const message = await client.fetchOne(String(uid), { source: true }, { uid: true });
           if (!message || !message.source) continue;
@@ -289,7 +237,7 @@ async function checkInbox(): Promise<number> {
 /** Checks the mailbox once. Only one copy of the app checks at a time; the others leave it. */
 export async function checkInboxNow() {
   if (!(await stored())) return;
-  if (!(await takeLock(INBOX_LOCK, CHECK_LOCK_MS))) return;
+  if (!(await takeLock(inboxLock(), CHECK_LOCK_MS))) return;
   try {
     const lastAdded = await checkInbox();
     await writeStatus({ lastCheck: now(), lastError: null, lastAdded });
@@ -297,14 +245,14 @@ export async function checkInboxNow() {
     console.error('Inbox check failed:', error);
     await writeStatus({ ...(await readStatus()), lastError: friendlyInboxError(error) });
   } finally {
-    await releaseLock(INBOX_LOCK);
+    await releaseLock(inboxLock());
   }
 }
 
 export async function inboxView() {
   const saved = await stored();
   if (!saved) return { connected: false as const, acknowledge: await acknowledgementsOn() };
-  const checking = Boolean(await get('SELECT 1 AS x FROM locks WHERE name = ? AND until > ?', INBOX_LOCK, now()));
+  const checking = Boolean(await get('SELECT 1 AS x FROM locks WHERE name = ? AND until > ?', inboxLock(), now()));
   return { connected: true as const, host: saved.host, port: saved.port, user: saved.user, mailbox: saved.mailbox, connectedAt: saved.connectedAt, ...(await readStatus()), checking, acknowledge: await acknowledgementsOn() };
 }
 
@@ -342,7 +290,17 @@ export async function connectInbox(input: { host?: string; port?: number; user: 
 }
 
 export async function disconnectInbox() {
-  await run("DELETE FROM settings WHERE key IN ('inbox', 'inbox_status')");
+  await deleteSetting('inbox', 'inbox_status');
+}
+
+/** Whether ClaimsFlow can send email for the current organisation: through SMTP_*, or through its connected inbox. */
+export const canSend = async () => Boolean(config.smtp || (await stored()));
+
+/** Sends as the team and remembers the message, so replies to it find their file by the thread. */
+export async function sendForClaim(claim: Row, message: Omit<SendMailOptions, 'from'>): Promise<string> {
+  const messageId = await sendFromClaims(message);
+  if (messageId) await run('INSERT INTO outgoing (message_id, org_id, claim_id, at) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING', messageId, claim.org_id, claim.id, now());
+  return messageId;
 }
 
 export async function sendEmail(to: string, subject: string, text: string) {

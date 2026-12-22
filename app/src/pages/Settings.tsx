@@ -1,40 +1,72 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { api, type Inbox } from '../api';
+import { api, can, type Inbox } from '../api';
 import type { ShellContext } from '../Shell';
+import { BrandingSettings, CustomFieldSettings, DeadlineSettings, SecurityPolicy } from '../OrgSettings';
+import { MySecurity } from '../Security';
+import { PlanAndBilling } from '../Billing';
 import { Button, Field, formatTime, inputClass, Notice, PageTitle, Sheet } from '../ui';
 
 export function Settings() {
-  const { user, meta } = useOutletContext<ShellContext>();
+  const { user, meta, reloadMeta } = useOutletContext<ShellContext>();
   return (
     <>
       <PageTitle title="Settings" />
       <div className="grid max-w-3xl gap-4">
-        <ClientPage />
-        {user.role === 'manager' && (
-          <>
-            <Connections meta={meta} />
-            <ClaimsInbox freePlan={meta.freeAiPlan} />
-            <Retention />
-          </>
-        )}
+        <ClientPage code={meta.organisation.code} />
+        {can(user, 'settings.manage') && <IndustryChoice meta={meta} reloadMeta={reloadMeta} />}
+        {can(user, 'settings.manage') && <Connections meta={meta} />}
+        {can(user, 'inbox.manage') && <EmailInbox />}
+        {can(user, 'settings.manage') && <Retention />}
+        {can(user, 'settings.manage') && <DeadlineSettings meta={meta} />}
+        {can(user, 'settings.manage') && <CustomFieldSettings meta={meta} />}
+        {can(user, 'settings.manage') && <BrandingSettings reloadMeta={reloadMeta} />}
+        {can(user, 'settings.manage') && <SecurityPolicy />}
+        {(user.isOwner || can(user, 'settings.manage')) && !user.support && <PlanAndBilling />}
+        <MySecurity />
         <Password />
       </div>
     </>
   );
 }
 
-function ClientPage() {
-  const link = `${window.location.origin}/claim`;
+function ClientPage({ code }: { code: string }) {
+  const link = `${window.location.origin}/start?org=${code}`;
   const [copied, setCopied] = useState(false);
   return (
-    <Sheet title="Client claim page">
-      <p className="mb-3 text-small text-muted">Clients start a claim and upload documents here themselves, with no sign-in. Their claim appears on your desk and is read automatically.</p>
+    <Sheet title="Client upload page">
+      <p className="mb-3 text-small text-muted">Clients upload documents here themselves, with no sign-in. A new file appears on your desk and is read automatically.</p>
       <p className="mb-3 break-all text-small font-semibold">{link}</p>
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => void navigator.clipboard.writeText(link).then(() => setCopied(true))}>{copied ? 'Link copied' : 'Copy link'}</Button>
         <a href={link} target="_blank" rel="noreferrer"><Button tabIndex={-1}>Open page</Button></a>
       </div>
+    </Sheet>
+  );
+}
+
+function IndustryChoice({ meta, reloadMeta }: Pick<ShellContext, 'meta' | 'reloadMeta'>) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const choose = (industry: string) => {
+    setBusy(true);
+    setError('');
+    api('/settings/industry', { method: 'PUT', body: { industry } }).then(reloadMeta).catch((err) => setError(err.message)).finally(() => setBusy(false));
+  };
+  return (
+    <Sheet title="Industry">
+      <p className="mb-3 text-small text-muted">This sets the words on screen, the documents, the checklists and what the AI looks for. Each industry keeps its own files, so changing it hides nothing for good: change back and they return.</p>
+      {error && <div className="mb-3"><Notice tone="danger">{error}</Notice></div>}
+      <fieldset disabled={busy} className="grid gap-2 sm:grid-cols-2">
+        <legend className="sr-only">Industry</legend>
+        {meta.industries.map(({ id, name, blurb }) => (
+          <label key={id} className="grid cursor-pointer grid-cols-[auto_minmax(0,1fr)] gap-x-3 rounded-md border border-line p-3 has-[:checked]:ring-2 has-[:checked]:ring-fg">
+            <input type="radio" name="industry" className="row-span-2 mt-1 self-start" checked={meta.industry.id === id} onChange={() => choose(id)} />
+            <span className="text-small font-semibold">{name}</span>
+            <span className="text-caption text-muted">{blurb}</span>
+          </label>
+        ))}
+      </fieldset>
     </Sheet>
   );
 }
@@ -55,14 +87,14 @@ function Connections({ meta }: { meta: ShellContext['meta'] }) {
         </div>
         <div>
           <dt className="font-semibold">Sending email</dt>
-          <dd>{status(meta.sending, 'Set up', 'Not set up')}. {meta.sending ? 'Approved requests are sent from the claims address.' : 'Approved requests open in the handler\'s own email until mail settings are added.'}</dd>
+          <dd>{status(meta.sending, 'Set up', 'Not set up')}. {meta.sending ? 'Approved requests are sent from your own address.' : 'Approved requests open in the handler\'s own email until mail settings are added.'}</dd>
         </div>
       </dl>
     </Sheet>
   );
 }
 
-function ClaimsInbox({ freePlan }: { freePlan: boolean }) {
+function EmailInbox() {
   const [inbox, setInbox] = useState<Inbox | null>(null);
   const [form, setForm] = useState({ user: '', password: '', host: '', port: '', mailbox: 'INBOX' });
   const [editing, setEditing] = useState(false);
@@ -104,10 +136,9 @@ function ClaimsInbox({ freePlan }: { freePlan: boolean }) {
   }
 
   return (
-    <Sheet title="Claims inbox">
+    <Sheet title="Email inbox">
       <div className="grid gap-3">
-        <p className="text-small text-muted">New email in this mailbox is checked every minute. Attachments land on the matching claim, or open a new one, and are read automatically.</p>
-        {freePlan && <Notice><strong>Connect a test mailbox only.</strong> Everything attached to email here goes to a free AI plan, where the provider's reviewers may read it. Do not connect a mailbox that receives real claims.</Notice>}
+        <p className="text-small text-muted">New email in this mailbox is checked every minute. Attachments land on the matching file, or open a new one, and are read automatically.</p>
         {error && <Notice tone="danger">{error}</Notice>}
         {saved && <Notice tone="ok">{saved}</Notice>}
         {inbox?.connected && !editing && (
@@ -124,6 +155,7 @@ function ClaimsInbox({ freePlan }: { freePlan: boolean }) {
             <label className="flex items-start gap-2 text-small">
               <input
                 type="checkbox"
+                aria-label="Reply to senders automatically"
                 className="mt-1 size-4 shrink-0 accent-[rgb(var(--accent))]"
                 checked={inbox.acknowledge}
                 disabled={busy}
@@ -131,13 +163,13 @@ function ClaimsInbox({ freePlan }: { freePlan: boolean }) {
               />
               <span>
                 <span className="font-medium">Reply to senders automatically</span>
-                <span className="block text-caption text-muted">Confirms the claim reference and which documents arrived, from this mailbox. Automatic messages and mailing lists never get a reply.</span>
+                <span className="block text-caption text-muted">Confirms the file reference and which documents arrived, from this mailbox. Automatic messages and mailing lists never get a reply.</span>
               </span>
             </label>
             <div className="flex flex-wrap gap-2">
               <Button busy={busy} onClick={() => void run(() => api('/settings/inbox/check', { method: 'POST' }), 'Checked.')}>Check now</Button>
               <Button onClick={edit}>Change details</Button>
-              <Button variant="danger" onClick={() => { if (window.confirm('Stop watching this mailbox? Claims already created are kept.')) void run(() => api('/settings/inbox', { method: 'DELETE' }), 'Disconnected.'); }}>Disconnect</Button>
+              <Button variant="danger" onClick={() => { if (window.confirm('Stop watching this mailbox? Files already created are kept.')) void run(() => api('/settings/inbox', { method: 'DELETE' }), 'Disconnected.'); }}>Disconnect</Button>
             </div>
           </>
         )}
@@ -147,7 +179,7 @@ function ClaimsInbox({ freePlan }: { freePlan: boolean }) {
             <Field label="Password" hint={inbox.connected ? 'Leave blank to keep the saved one.' : 'Stored encrypted, and never shown again.'}>
               <input type="password" autoComplete="new-password" required={!inbox.connected} className={inputClass} value={form.password} onChange={set('password')} />
             </Field>
-            <p className="text-caption text-muted sm:col-span-2">ClaimsFlow finds your mail server by itself. Gmail and Yahoo need an app password, not your normal one. Microsoft 365 usually blocks this kind of sign-in, so forward claims to a separate mailbox and connect that one.</p>
+            <p className="text-caption text-muted sm:col-span-2">ClaimsFlow finds your mail server by itself. Gmail and Yahoo need an app password, not your normal one. Microsoft 365 usually blocks this kind of sign-in, so forward documents to a separate mailbox and connect that one.</p>
             <details className="text-small sm:col-span-2">
               <summary className="cursor-pointer font-semibold">More options, only if connecting fails</summary>
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
